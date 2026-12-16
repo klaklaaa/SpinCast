@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en-AU" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#FAF6EE" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>SpinCast — Wash-to-Line Laundry Feasibility</title>
+
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — TACTILE NEO-BRUTALIST MOODBOARD v2
+       ========================================================================== */
+    :root {
+      /* Daylight Utility Mode */
+      --bg-canvas: #FAF6EE;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2ECE0;
+      --bg-lilac: #C4B5FD;
+      --bg-cyan: #38BDF8;
+      --bg-tangerine: #FB923C;
+
+      --ink-primary: #11131A;
+      --ink-secondary: #2A2E3D;
+      --ink-muted: #52586E;
+      --border-ink: #11131A;
+      --shadow-ink: #11131A;
+
+      /* Semantic Stoplight Isolation */
+      --go-bg: #22C55E;
+      --go-ink: #052E16;
+      --caution-bg: #FACC15;
+      --caution-ink: #1C1917;
+      --hold-bg: #FB7185;
+      --hold-ink: #1F050A;
+    }
+
+    html[data-theme="twilight"] {
+      /* Twilight Prep Mode */
+      --bg-canvas: #11131A;
+      --bg-card: #1A1D28;
+      --bg-subtle: #242838;
+      --bg-lilac: #C4B5FD;
+      --bg-cyan: #38BDF8;
+      --bg-tangerine: #FB923C;
+
+      --ink-primary: #F5F2EB;
+      --ink-secondary: #D4CFC4;
+      --ink-muted: #9BA1B8;
+      --border-ink: #E6E1D6;
+      --shadow-ink: #000000;
+
+      --go-bg: #22C55E;
+      --go-ink: #052E16;
+      --caution-bg: #FACC15;
+      --caution-ink: #1C1917;
+      --hold-bg: #FB7185;
+      --hold-ink: #1F050A;
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & STRICT MOBILE OVERFLOW PROTECTION (320px+)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.4;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. TACTILE NEO-BRUTALIST SURFACES & BUTTONS
+       ========================================================================== */
+    .nb-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .nb-card-lilac {
+      background-color: var(--bg-lilac);
+      color: #11131A;
+      border: 2px solid var(--border-ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .nb-card-cyan {
+      background-color: var(--bg-cyan);
+      color: #11131A;
+      border: 2px solid var(--border-ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .nb-btn {
+      appearance: none;
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      background-color: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+
+    .nb-btn:active,
+    .nb-btn.is-selected {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-ink);
+    }
+
+    .nb-btn:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #38BDF8;
+      outline-offset: 2px;
+    }
+
+    .nb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 2px solid var(--border-ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       4. HEADER & LOCATION SEARCH DRAWER
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background-color: #FACC15;
+      border: 2px solid var(--border-ink);
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .loc-pill-btn {
+      min-width: 0;
+      max-width: 168px;
+      padding: 6px 9px;
+      font-size: 12px;
+      background-color: var(--bg-card);
+    }
+
+    .loc-pill-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .theme-btn {
+      padding: 6px 9px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .location-drawer {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      font-size: 16px;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border-ink);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--border-ink);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .preset-chip:active {
+      background-color: var(--bg-cyan);
+      color: #11131A;
+    }
+
+    .search-results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 2px solid var(--border-ink);
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: var(--bg-card);
+    }
+
+    .search-results li {
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .search-results li:last-child {
+      border-bottom: none;
+    }
+
+    .search-results li:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       5. CONDITIONAL ALERT BANNERS (GALE, WASHOUT, CACHE)
+       ========================================================================== */
+    .alert-banner {
+      border: 2px solid #11131A;
+      border-radius: 14px;
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .alert-banner-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .alert-gale {
+      background-color: var(--bg-tangerine);
+      color: #11131A;
+    }
+
+    .alert-washout {
+      background-color: var(--hold-bg);
+      color: var(--hold-ink);
+    }
+
+    .alert-cache {
+      background-color: var(--caution-bg);
+      color: var(--caution-ink);
+    }
+
+    /* ==========================================================================
+       6. HERO VERDICT CARD (#1 PRIORITY ABOVE-THE-FOLD)
+       ========================================================================== */
+    .hero-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hero-context-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .context-badge {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .start-selector-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .start-select {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .index-readout {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stoplight-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-ink);
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      align-self: flex-start;
+      max-width: 100%;
+    }
+
+    .stoplight-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hero-headline {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.16;
+      word-wrap: break-word;
+    }
+
+    .hero-subline {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .time-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .time-tile {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .time-tile-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .time-tile-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Post-Sunset / Twilight Footer Box ("IF YOU WASH TONIGHT") */
+    .night-wash-panel {
+      background-color: var(--bg-lilac);
+      color: #11131A;
+      border: 2px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .night-wash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .night-title-pill {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border: 2px solid #11131A;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .night-stats-pill {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border: 2px solid #11131A;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .night-body-box {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border: 2px solid #11131A;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .night-on-line-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid #11131A;
+      background-color: #FACC15;
+      color: #11131A;
+      white-space: nowrap;
+    }
+
+    .night-advice-text {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: #1F2937;
+    }
+
+    /* Offline Zero-Cache 3-Tap Manual Sky Check (ERR-03) */
+    .manual-sky-box {
+      background-color: var(--bg-subtle);
+      border: 2px dashed var(--border-ink);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sky-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .sky-opt-btn {
+      flex-direction: column;
+      padding: 8px 4px;
+      font-size: 11px;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .sky-opt-btn.is-selected {
+      background-color: #38BDF8;
+      color: #11131A;
+    }
+
+    /* ==========================================================================
+       7. 7-DAY STOPLIGHT OUTLOOK STRIP (#2 PRIORITY ABOVE-THE-FOLD)
+       ========================================================================== */
+    .outlook-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .outlook-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .outlook-heading {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .best-day-pill {
+      background-color: var(--bg-tangerine);
+      color: #11131A;
+      border: 2px solid var(--border-ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .seven-day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+
+    .day-pill-btn {
+      appearance: none;
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      padding: 7px 2px;
+      min-height: 76px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+      transition: transform 0.1s ease;
+    }
+
+    .day-pill-btn.is-active {
+      outline: 2.5px solid #38BDF8;
+      outline-offset: 1px;
+      transform: translateY(-2px);
+    }
+
+    .day-best-marker {
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background-color: #11131A;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+    }
+
+    .day-name {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-temp {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-readout-bar {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-ink);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       8. PROGRESSIVE DISCLOSURE ACCORDIONS (ALL COLLAPSED BY DEFAULT)
+       ========================================================================== */
+    details.nb-accordion {
+      overflow: hidden;
+    }
+
+    details.nb-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    details.nb-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .acc-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .acc-badge-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 2px solid #11131A;
+      background-color: #FFFFFF;
+      color: #11131A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .acc-text-col {
+      min-width: 0;
+    }
+
+    .acc-heading {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-caption {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .acc-arrow {
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    details.nb-accordion[open] .acc-arrow {
+      transform: rotate(180deg);
+    }
+
+    .acc-content {
+      padding: 12px;
+      border-top: 2px solid var(--border-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nb-card-lilac .acc-content,
+    .nb-card-cyan .acc-content {
+      border-top-color: #11131A;
+    }
+
+    /* Accordion 1: Weather Proof 2x2 Grid */
+    .proof-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .proof-tile {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-ink);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .proof-metric-name {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .proof-metric-val {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Accordion 2: Wash-to-Line Timers & Cycle Setup */
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      color: #11131A;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    /* High-contrast unselected & selected buttons (never dimmed/disabled looking) */
+    .cycle-pill-btn {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border-color: #11131A;
+      box-shadow: 3px 3px 0px #11131A;
+      font-size: 12px;
+      padding: 8px 6px;
+    }
+
+    .cycle-pill-btn.is-selected {
+      background-color: #FACC15;
+      color: #11131A;
+      box-shadow: 1px 1px 0px #11131A;
+      transform: translate(2px, 2px);
+    }
+
+    .timer-box {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border: 2px solid #11131A;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timer-idle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-running-box {
+      background-color: #11131A;
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timer-readout {
+      font-size: 26px;
+      font-weight: 700;
+      color: #22C55E;
+      line-height: 1.1;
+    }
+
+    /* Accordion 3: Fabric Drying Estimates (Clean rows, NO checkboxes) */
+    .fabric-item-row {
+      background-color: #FFFFFF;
+      color: #11131A;
+      border: 2px solid #11131A;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fabric-item-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fabric-item-meta {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4B5563;
+    }
+
+    .fabric-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #11131A;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+
+    <!-- ======================================================================
+         1. HEADER: SPINCAST LOGO MARK + SUBURB PILL + DAY/TWILIGHT TOGGLE
+         ====================================================================== -->
+    <header class="top-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Custom Neo-Brutalist Top-Loader Drum + Sunbeam SVG -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="14" height="16" rx="2.5" fill="#FFFFFF"/>
+            <path d="M4 9h14"/>
+            <circle cx="11" cy="15" r="3.5" fill="#38BDF8"/>
+            <circle cx="19.5" cy="4.5" r="2.2" fill="#FB923C"/>
+            <path d="M19.5 1v1M23 4.5h-1"/>
+          </svg>
+        </div>
+        <h1 class="font-display brand-title">SpinCast</h1>
+      </div>
+
+      <div class="header-controls">
+        <button id="locPillBtn" type="button" class="nb-btn loc-pill-btn" aria-expanded="false" aria-controls="locationDrawer" title="Select Australian suburb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="activeSuburbText" class="loc-pill-label">Sydney CBD, NSW</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="nb-btn theme-btn font-mono" aria-label="Toggle Day or Twilight preview">
+          <span id="themeBtnIcon" style="display:inline-flex;align-items:center;" aria-hidden="true"></span>
+          <span id="themeBtnText">Day</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline Suburb & Postcode Search Drawer -->
+    <section id="locationDrawer" class="nb-card location-drawer hidden" aria-label="Australian Suburb Search">
+      <div class="search-bar-row">
+        <input id="suburbInput" type="text" class="search-input" placeholder="Suburb or postcode (e.g. Minto, 2566)" autocomplete="off" aria-label="Australian suburb or postcode" />
+        <button id="gpsLocateBtn" type="button" class="nb-btn" style="background-color:#38BDF8;color:#11131A;font-size:11px;white-space:nowrap;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+          </svg>
+          <span>Use My Location</span>
+        </button>
+      </div>
+
+      <div class="preset-chips" aria-label="Quick Australian suburbs">
+        <button type="button" class="preset-chip" data-preset="0">Sydney CBD</button>
+        <button type="button" class="preset-chip" data-preset="1">Minto 2566</button>
+        <button type="button" class="preset-chip" data-preset="2">Melbourne</button>
+        <button type="button" class="preset-chip" data-preset="3">Brisbane</button>
+        <button type="button" class="preset-chip" data-preset="4">Perth</button>
+      </div>
+
+      <ul id="suburbResultsList" class="search-results hidden" role="listbox"></ul>
+    </section>
+
+    <!-- ======================================================================
+         2. CONDITIONAL ALERT BANNERS (GALE, WASHOUT, CACHE STATUS)
+         ====================================================================== -->
+
+    <!-- Strong Wind / Gale Warning Banner (ERR-07) -->
+    <div id="galeBanner" class="alert-banner alert-gale hidden" role="alert">
+      <div class="alert-banner-left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+          <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+          <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+          <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+        </svg>
+        <span>GALE WARNING (<span id="galeSpeedText" class="font-mono">54 km/h</span>): Add extra clothes pegs &amp; heavy weights so items don't blow away.</span>
+      </div>
+    </div>
+
+    <!-- Multi-Day Washout Alert Banner (FR-08.2) -->
+    <div id="washoutBanner" class="alert-banner alert-washout hidden" role="alert">
+      <div class="alert-banner-left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F050A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="12" cy="13" r="4"/>
+          <path d="M7 7h2"/>
+        </svg>
+        <span>LAUNDROMAT CALL: 3+ wet days ahead — plan a quick self-serve spin-dry run.</span>
+      </div>
+    </div>
+
+    <!-- Cache / Offline Status Pill Banner (ERR-01 / ERR-02 / ERR-05) -->
+    <div id="cacheBanner" class="alert-banner alert-cache hidden" role="status">
+      <div class="alert-banner-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>
+        </svg>
+        <span id="cacheBannerText">Cached (Updated 12m ago)</span>
+      </div>
+      <button id="refreshWeatherBtn" type="button" style="background:#FFFFFF;border:1.5px solid #11131A;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <!-- ======================================================================
+         3. #1 PRIORITY HERO CARD (STOPLIGHT VERDICT)
+         ====================================================================== -->
+    <section class="nb-card hero-card" aria-label="Primary Laundry Verdict">
+      <!-- Top Context & Drying Index Row -->
+      <div class="hero-meta-row">
+        <div class="hero-context-cluster">
+          <span id="heroWindowBadge" class="nb-pill context-badge font-mono">TODAY'S WINDOW</span>
+
+          <!-- Morning Start Time Selector (Shown in TOMORROW / Future Day Mode) -->
+          <div id="morningStartPill" class="start-selector-pill hidden">
+            <label for="morningStartSelect" class="font-mono" style="font-size:10px;">Start:</label>
+            <select id="morningStartSelect" class="start-select" aria-label="Morning start time">
+              <option value="7.5">7:30 AM</option>
+              <option value="8.5" selected>8:30 AM</option>
+              <option value="9.5">9:30 AM</option>
+            </select>
+          </div>
+        </div>
+
+        <span class="index-readout font-mono">Index <strong id="heroIndexScore">84</strong>/100</span>
+      </div>
+
+      <!-- Layer 1: Stoplight Verdict Badge -->
+      <div id="stoplightPill" class="stoplight-pill font-display" style="background-color:var(--go-bg);color:var(--go-ink);">
+        <span id="stoplightSvgSlot" style="display:inline-flex;align-items:center;flex-shrink:0;" aria-hidden="true"></span>
+        <span id="stoplightLabelText">GO — HANG IT OUT</span>
+      </div>
+
+      <!-- Layer 2 & 3: Action Headline + Carrot-Inspired Witty Sub-Line -->
+      <div>
+        <h2 id="heroHeadline" class="font-display hero-headline">Hit Start. On the line by 9:47 AM, dry before dusk.</h2>
+        <p id="heroSubline" class="hero-subline">“Today’s breeze is doing all the heavy lifting—your towels will be crispy.”</p>
+      </div>
+
+      <!-- Wash-to-Line Timestamps -->
+      <div class="time-tiles-grid">
+        <div class="time-tile">
+          <span class="time-tile-label font-mono">ON THE LINE AT</span>
+          <span id="onLineTimeText" class="time-tile-value font-mono">9:47 AM</span>
+        </div>
+        <div class="time-tile">
+          <span class="time-tile-label font-mono">DRY BY / DUSK</span>
+          <span id="dryByDuskText" class="time-tile-value font-mono">12:25 PM / 8:03 PM</span>
+        </div>
+      </div>
+
+      <!-- Post-Sunset / Twilight Footer Box ("IF YOU WASH TONIGHT" — No manual toggle) -->
+      <div id="nightWashPanel" class="night-wash-panel hidden">
+        <div class="night-wash-top">
+          <span class="night-title-pill font-mono">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span>IF YOU WASH TONIGHT</span>
+          </span>
+          <span id="nightStatsPill" class="night-stats-pill font-mono">17°C • 86% RH</span>
+        </div>
+
+        <div class="night-body-box">
+          <span id="nightOnLineTag" class="night-on-line-tag font-mono">On the line by 9:32 PM</span>
+          <p id="nightAdviceCopy" class="night-advice-text">
+            On the line by 9:32 PM — stays damp overnight (86% RH), likely dry ~1:40 PM tomorrow.
+          </p>
+        </div>
+      </div>
+
+      <!-- Zero-Cache Offline 3-Tap Manual Sky Check (ERR-03) -->
+      <div id="manualSkyBox" class="manual-sky-box hidden">
+        <span class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;">Offline Zero-Cache • Tap What the Sky Looks Like:</span>
+        <div class="sky-options-grid">
+          <button type="button" class="nb-btn sky-opt-btn is-selected" data-sky="sunny">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Sunny &amp; Breezy</span>
+          </button>
+          <button type="button" class="nb-btn sky-opt-btn" data-sky="cloudy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+            <span>Cloudy</span>
+          </button>
+          <button type="button" class="nb-btn sky-opt-btn" data-sky="rainy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/>
+            </svg>
+            <span>Humid or Rainy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. #2 PRIORITY ABOVE-THE-FOLD: 7-DAY STOPLIGHT OUTLOOK STRIP
+         ====================================================================== -->
+    <section class="nb-card outlook-card" aria-label="7-Day Stoplight Outlook">
+      <div class="outlook-top-row">
+        <h2 class="font-display outlook-heading">7-DAY OUTLOOK</h2>
+        <span id="bestDayHeaderPill" class="best-day-pill font-mono">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="#11131A" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span id="bestDayHeaderText">BEST: SAT</span>
+        </span>
+      </div>
+
+      <!-- 7 Day Pills (MON-SUN) -->
+      <div id="sevenDayStrip" class="seven-day-strip"></div>
+
+      <!-- Single-Line Concise Readout Bar -->
+      <div id="dayReadoutBar" class="day-readout-bar font-mono">NOW: GO • 26°C • 10% rain</div>
+    </section>
+
+    <!-- ======================================================================
+         5. PROGRESSIVE DISCLOSURE ACCORDIONS (ALL COLLAPSED BY DEFAULT)
+         ====================================================================== -->
+
+    <!-- ACCORDION 1: WHY THIS CALL? (WEATHER PROOF) -->
+    <details class="nb-card nb-accordion">
+      <summary>
+        <div class="acc-header-left">
+          <span class="acc-badge-icon" style="background-color:#FACC15;" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <div class="acc-text-col">
+            <span class="font-display acc-heading">Why This Call? (Weather Proof)</span>
+            <span class="acc-caption">Warmth, breeze, humidity &amp; rain risk</span>
+          </div>
+        </div>
+        <svg class="acc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </summary>
+
+      <div class="acc-content">
+        <div class="proof-2x2">
+          <div class="proof-tile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+              <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+            </svg>
+            <div>
+              <span class="proof-metric-name font-mono">Warmth</span>
+              <span id="proofTempText" class="proof-metric-val font-mono">26°C</span>
+            </div>
+          </div>
+
+          <div class="proof-tile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+              <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+            </svg>
+            <div>
+              <span class="proof-metric-name font-mono">Breeze</span>
+              <span id="proofWindText" class="proof-metric-val font-mono">22 km/h</span>
+            </div>
+          </div>
+
+          <div class="proof-tile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <div>
+              <span class="proof-metric-name font-mono">Humidity</span>
+              <span id="proofHumText" class="proof-metric-val font-mono">46%</span>
+            </div>
+          </div>
+
+          <div class="proof-tile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+              <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/>
+            </svg>
+            <div>
+              <span class="proof-metric-name font-mono">Rain Risk</span>
+              <span id="proofRainText" class="proof-metric-val font-mono">10%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ACCORDION 2: WASH-TO-LINE TIMERS & CYCLE SETUP -->
+    <details class="nb-card-lilac nb-accordion">
+      <summary>
+        <div class="acc-header-left">
+          <span class="acc-badge-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>
+            </svg>
+          </span>
+          <div class="acc-text-col">
+            <span class="font-display acc-heading">Wash-to-Line Timers &amp; Cycle Setup</span>
+            <span id="cycleSummaryCaption" class="acc-caption">70m wash + ~7m pegging</span>
+          </div>
+        </div>
+        <svg class="acc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </summary>
+
+      <div class="acc-content">
+        <!-- Wash + Spin Duration -->
+        <div>
+          <span class="field-label font-mono">Wash + Spin Duration</span>
+          <div class="grid-3">
+            <button type="button" class="nb-btn cycle-pill-btn font-mono" data-wash="60">60m</button>
+            <button type="button" class="nb-btn cycle-pill-btn font-mono is-selected" data-wash="70">70m</button>
+            <button type="button" class="nb-btn cycle-pill-btn font-mono" data-wash="80">80m</button>
+          </div>
+        </div>
+
+        <!-- Hanging Buffer Toggle (High-contrast unselected state) -->
+        <div>
+          <span class="field-label font-mono">Hanging Buffer</span>
+          <div class="grid-2">
+            <button type="button" class="nb-btn cycle-pill-btn is-selected" data-hang="7">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6l1 9-2 9h-4l-2-9 1-9Z"/><path d="M8 9h8"/>
+              </svg>
+              <span>Standard (~7m)</span>
+            </button>
+            <button type="button" class="nb-btn cycle-pill-btn" data-hang="15">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2h7v8l3 4a4 4 0 0 1-5.5 5.5L8 14V2Z"/>
+              </svg>
+              <span>Socks &amp; Knickers (+15m)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Phase Countdown Timer -->
+        <div class="timer-box">
+          <div class="timer-idle-row">
+            <div>
+              <span class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;color:#4B5563;display:block;">Wash-to-Line Buffer</span>
+              <span id="totalBufferText" class="font-mono" style="font-size:14px;font-weight:700;">77 mins</span>
+            </div>
+            <button id="startTimerBtn" type="button" class="nb-btn" style="background-color:#22C55E;color:#052E16;border-color:#11131A;box-shadow:3px 3px 0px #11131A;font-size:12px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span>Start Wash Timer</span>
+            </button>
+          </div>
+
+          <div id="timerRunningBox" class="timer-running-box hidden" role="timer" aria-live="polite">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span id="timerPhaseBadge" class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;background:#FACC15;color:#11131A;padding:2px 7px;border-radius:6px;">
+                Phase 1: Washing
+              </span>
+              <div style="display:flex;gap:4px;">
+                <button id="demoFastFwdBtn" type="button" class="font-mono" style="background:#FFFFFF;color:#11131A;border:none;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;">
+                  Demo -10m
+                </button>
+                <button id="finishWashBtn" type="button" class="font-mono" style="background:#38BDF8;color:#11131A;border:none;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;">
+                  Finish Wash
+                </button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div id="timerDigits" class="timer-readout font-mono">70:00</div>
+                <span id="timerSubHint" style="font-size:11px;color:#D1D5DB;">Chimes when ready to hang</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="pauseTimerBtn" type="button" class="nb-btn" style="background:#FFFFFF;color:#11131A;border-color:#FFFFFF;box-shadow:none;font-size:11px;min-height:34px;padding:4px 9px;">Pause</button>
+                <button id="resetTimerBtn" type="button" class="nb-btn" style="background:#FB7185;color:#1F050A;border-color:#FFFFFF;box-shadow:none;font-size:11px;min-height:34px;padding:4px 9px;">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ACCORDION 3: FABRIC DRYING ESTIMATES (NO CHECKBOXES) -->
+    <details class="nb-card-cyan nb-accordion">
+      <summary>
+        <div class="acc-header-left">
+          <span class="acc-badge-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+            </svg>
+          </span>
+          <div class="acc-text-col">
+            <span class="font-display acc-heading">Fabric Drying Estimates</span>
+            <span class="acc-caption">Drying times vs. sunset &amp; rain</span>
+          </div>
+        </div>
+        <svg class="acc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </summary>
+
+      <div id="fabricListContainer" class="acc-content"></div>
+    </details>
+
+  </main>
+
+  <!-- ======================================================================
+       7. CLIENT-SIDE ENGINE (ES6+ WITH LOCALSTORAGE CACHE & WEB AUDIO CHIME)
+       ====================================================================== -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        /* --------------------------------------------------------------------
+           A. PRESETS & BESPOKE 2PX NEO-BRUTALIST SVG ICONS
+           -------------------------------------------------------------------- */
+        var AU_PRESETS = [
+          { name: "Sydney CBD", state: "NSW", postcode: "2000", lat: -33.8688, lon: 151.2093 },
+          { name: "Minto", state: "NSW", postcode: "2566", lat: -34.0275, lon: 150.8481 },
+          { name: "Melbourne", state: "VIC", postcode: "3000", lat: -37.8136, lon: 144.9631 },
+          { name: "Brisbane", state: "QLD", postcode: "4000", lat: -27.4705, lon: 153.0260 },
+          { name: "Perth", state: "WA", postcode: "6000", lat: -31.9505, lon: 115.8605 }
+        ];
+
+        var FABRICS = [
+          { name: "Tees & Activewear", baseHours: 1.6 },
+          { name: "School Uniforms", baseHours: 2.0 },
+          { name: "Bed Sheets", baseHours: 2.7 },
+          { name: "Bath Towels", baseHours: 4.0 },
+          { name: "Heavy Doonas", baseHours: 6.0 }
+        ];
+
+        var SVG_ICONS = {
+          sun: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+          },
+          moon: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+          },
+          cloud: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+          },
+          rain: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg>';
+          },
+          checkCircle: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>';
+          },
+          alertTriangle: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4m0 4h.01"/></svg>';
+          },
+          stopOctagon: function (stroke, size) {
+            return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><path d="m15 9-6 6m0-6 6 6"/></svg>';
+          }
+        };
+
+        /* --------------------------------------------------------------------
+           B. STATE & CACHE HELPERS
+           -------------------------------------------------------------------- */
+        var CACHE_TTL_MS = 30 * 60 * 1000;
+
+        var state = {
+          location: loadLocation(),
+          washMins: 70,
+          hangMins: 7,
+          morningStartHour: 8.5,
+          selectedDayIdx: null,
+          manualTheme: null,
+          manualSky: "sunny",
+          forecast: null,
+          cacheAgeMins: null,
+          timer: {
+            active: false,
+            paused: false,
+            phase: 1,
+            secondsLeft: 0,
+            intervalId: null
+          }
+        };
+
+        function loadLocation() {
+          try {
+            var saved = localStorage.getItem("spincast_location_v3");
+            if (saved) return JSON.parse(saved);
+          } catch (e) {}
+          return AU_PRESETS[0];
+        }
+
+        function saveLocation(loc) {
+          try {
+            localStorage.setItem("spincast_location_v3", JSON.stringify(loc));
+          } catch (e) {}
+        }
+
+        function cacheKeyFor(loc) {
+          return "spincast_fc_" + loc.lat.toFixed(2) + "_" + loc.lon.toFixed(2);
+        }
+
+        function formatTime12(d) {
+          return d.toLocaleTimeString("en-AU", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          }).toUpperCase();
+        }
+
+        function playChime() {
+          try {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            var ctx = new AudioCtx();
+            var notes = [587.33, 880];
+            notes.forEach(function (freq, idx) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+              gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.16);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + idx * 0.16);
+              osc.stop(ctx.currentTime + idx * 0.16 + 0.46);
+            });
+          } catch (e) {}
+        }
+
+        /* --------------------------------------------------------------------
+           C. SYNTHETIC FORECAST BUILDER (FALLBACK)
+           -------------------------------------------------------------------- */
+        function createSyntheticForecast(opts) {
+          var o = opts || {};
+          var now = new Date();
+          var hourly = {
+            time: [],
+            temperature_2m: [],
+            relative_humidity_2m: [],
+            wind_speed_10m: [],
+            wind_gusts_10m: [],
+            precipitation_probability: [],
+            uv_index: []
+          };
+          var daily = {
+            time: [],
+            sunrise: [],
+            sunset: [],
+            temperature_2m_max: [],
+            precipitation_probability_max: [],
+            wind_speed_10m_max: []
+          };
+
+          for (var d = 0; d < 7; d++) {
+            var dayObj = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+            var y = dayObj.getFullYear();
+            var m = String(dayObj.getMonth() + 1).padStart(2, "0");
+            var dayNum = String(dayObj.getDate()).padStart(2, "0");
+            daily.time.push(y + "-" + m + "-" + dayNum);
+
+            var sunrise = new Date(y, dayObj.getMonth(), dayObj.getDate(), 5, 45, 0);
+            var sunset = new Date(y, dayObj.getMonth(), dayObj.getDate(), 20, 3, 0);
+            daily.sunrise.push(sunrise.toISOString());
+            daily.sunset.push(sunset.toISOString());
+
+            var prof = { temp: 26, hum: 46, wind: 22, gusts: 30, rain: 10 };
+            if (o.washout && d >= 1 && d <= 3) {
+              prof = { temp: 19, hum: 86, wind: 14, gusts: 22, rain: 85 };
+            } else if (d === 1) {
+              prof = { temp: 27, hum: 44, wind: 23, gusts: 32, rain: 10 };
+            } else if (d === 2) {
+              prof = { temp: 22, hum: 64, wind: 16, gusts: 24, rain: 35 };
+            } else if (d === 3) {
+              prof = { temp: 18, hum: 84, wind: 13, gusts: 20, rain: 80 };
+            } else if (d === 4) {
+              prof = { temp: 25, hum: 48, wind: 22, gusts: 31, rain: 15 };
+            } else if (d === 5) {
+              prof = { temp: 28, hum: 40, wind: 25, gusts: 35, rain: 5 };
+            } else if (d === 6) {
+              prof = { temp: 24, hum: 52, wind: 19, gusts: 27, rain: 15 };
+            }
+
+            if (o.gale && d === 0) {
+              prof.wind = 42;
+              prof.gusts = 54;
+            }
+
+            daily.temperature_2m_max.push(prof.temp);
+            daily.precipitation_probability_max.push(prof.rain);
+            daily.wind_speed_10m_max.push(prof.gusts);
+
+            for (var h = 0; h < 24; h++) {
+              var slot = new Date(y, dayObj.getMonth(), dayObj.getDate(), h, 0, 0);
+              hourly.time.push(slot.toISOString());
+
+              var arc = Math.max(0, Math.sin(((h - 6) / 14) * Math.PI));
+              var temp = Math.round((prof.temp - 5 + arc * 5) * 10) / 10;
+              var hum = Math.min(95, Math.max(35, Math.round(prof.hum + (1 - arc) * 18)));
+              var wind = prof.wind;
+              var gusts = prof.gusts;
+              var rain = prof.rain;
+
+              if (o.nightDry && ((d === 0 && h >= 19) || (d === 1 && h <= 6))) {
+                temp = 22.5;
+                hum = 46;
+                wind = 24;
+                rain = 5;
+              } else if (o.nightHumid && ((d === 0 && h >= 19) || (d === 1 && h <= 6))) {
+                temp = 16.5;
+                hum = 86;
+                wind = 9;
+                rain = 20;
+              }
+
+              hourly.temperature_2m.push(temp);
+              hourly.relative_humidity_2m.push(hum);
+              hourly.wind_speed_10m.push(wind);
+              hourly.wind_gusts_10m.push(gusts);
+              hourly.precipitation_probability.push(rain);
+              hourly.uv_index.push(h >= 6 && h <= 19 ? Math.round(arc * 9) : 0);
+            }
+          }
+
+          return { hourly: hourly, daily: daily };
+        }
+
+        /* --------------------------------------------------------------------
+           D. LIVE OPEN-METEO WEATHER INGESTION WITH 30-MIN CACHE
+           -------------------------------------------------------------------- */
+        function loadWeather(loc, forceRefresh) {
+          var key = cacheKeyFor(loc);
+          if (!forceRefresh) {
+            try {
+              var cachedRaw = localStorage.getItem(key);
+              if (cachedRaw) {
+                var parsed = JSON.parse(cachedRaw);
+                var ageMs = Date.now() - parsed.savedAt;
+                if (parsed.data && parsed.data.hourly && parsed.data.daily) {
+                  state.forecast = parsed.data;
+                  state.cacheAgeMins = Math.round(ageMs / 60000);
+                  renderApp();
+                  if (ageMs < CACHE_TTL_MS) return;
+                }
+              }
+            } catch (e) {}
+          }
+
+          if (!state.forecast) {
+            state.forecast = createSyntheticForecast();
+            state.cacheAgeMins = null;
+            renderApp();
+          }
+
+          var endpoint = "https://api.open-meteo.com/v1/forecast?latitude=" + loc.lat +
+            "&longitude=" + loc.lon +
+            "&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation_probability,uv_index" +
+            "&daily=sunrise,sunset,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max" +
+            "&timezone=auto&forecast_days=7";
+
+          try {
+            var controller = new AbortController();
+            var timer = setTimeout(function () { controller.abort(); }, 4500);
+
+            fetch(endpoint, { signal: controller.signal })
+              .then(function (resp) {
+                clearTimeout(timer);
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                return resp.json();
+              })
+              .then(function (data) {
+                if (data && data.hourly && data.daily) {
+                  state.forecast = data;
+                  state.cacheAgeMins = 0;
+                  try {
+                    localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data }));
+                  } catch (e) {}
+                  renderApp();
+                }
+              })
+              .catch(function () {
+                if (!state.forecast) {
+                  state.forecast = createSyntheticForecast();
+                }
+                renderApp();
+              });
+          } catch (e) {
+            state.forecast = createSyntheticForecast();
+            renderApp();
+          }
+        }
+
+        /* --------------------------------------------------------------------
+           E. WINDOW SYNTHESIS & OVERNIGHT TIMELINE ENGINE
+           -------------------------------------------------------------------- */
+        function isNightMode() {
+          if (state.manualTheme === "twilight") return true;
+          if (state.manualTheme === "day") return false;
+
+          var fc = state.forecast;
+          if (fc && fc.daily && fc.daily.sunset && fc.daily.sunset[0]) {
+            var now = new Date();
+            var sunsetToday = new Date(fc.daily.sunset[0]);
+            return now >= sunsetToday;
+          }
+          var hr = new Date().getHours();
+          return hr >= 20 || hr < 5;
+        }
+
+        function computeIfYouWashTonight(fc) {
+          var now = new Date();
+          if (state.manualTheme === "twilight" && now.getHours() < 18) {
+            now.setHours(20, 15, 0, 0);
+          }
+
+          var lagMins = state.washMins + state.hangMins;
+          var onLineTonight = new Date(now.getTime() + lagMins * 60000);
+          var sunriseTomorrow = (fc.daily && fc.daily.sunrise && fc.daily.sunrise[1])
+            ? new Date(fc.daily.sunrise[1])
+            : new Date(now.getTime() + 9.5 * 3600000);
+
+          var slots = [];
+          for (var i = 0; i < fc.hourly.time.length; i++) {
+            var t = new Date(fc.hourly.time[i]);
+            if (t >= onLineTonight && t <= sunriseTomorrow) {
+              slots.push({
+                temp: fc.hourly.temperature_2m[i],
+                hum: fc.hourly.relative_humidity_2m[i],
+                wind: fc.hourly.wind_speed_10m[i],
+                rain: fc.hourly.precipitation_probability[i]
+              });
+            }
+          }
+
+          if (slots.length === 0) {
+            slots.push({ temp: 17, hum: 86, wind: 10, rain: 15 });
+          }
+
+          var avgTemp = Math.round(slots.reduce(function (a, b) { return a + b.temp; }, 0) / slots.length);
+          var avgHum = Math.round(slots.reduce(function (a, b) { return a + b.hum; }, 0) / slots.length);
+          var avgWind = Math.round(slots.reduce(function (a, b) { return a + b.wind; }, 0) / slots.length);
+          var maxRain = Math.max.apply(null, slots.map(function (x) { return x.rain; }));
+
+          var isDryBreezy = maxRain < 25 && avgHum <= 62 && avgWind >= 16 && avgTemp >= 19;
+          var estMorningDry;
+
+          if (isDryBreezy) {
+            var overnightHrs = Math.max(6.0, Math.min(9.5, 10.5 - (avgWind - 16) * 0.25));
+            estMorningDry = new Date(onLineTonight.getTime() + overnightHrs * 3600000);
+          } else {
+            var morningHrs = avgHum >= 80 ? 7.8 : 6.2;
+            estMorningDry = new Date(sunriseTomorrow.getTime() + morningHrs * 3600000);
+          }
+
+          return {
+            onLineTonight: onLineTonight,
+            estMorningDry: estMorningDry,
+            avgTemp: avgTemp,
+            avgHum: avgHum,
+            avgWind: avgWind,
+            maxRain: maxRain,
+            isDryBreezy: isDryBreezy
+          };
+        }
+
+        function evaluateDryingModel() {
+          var nightMode = isNightMode();
+          var dayIdx = state.selectedDayIdx !== null ? state.selectedDayIdx : (nightMode ? 1 : 0);
+          var fc = state.forecast || createSyntheticForecast();
+
+          var now = new Date();
+          var sunriseAt = new Date(fc.daily.sunrise[dayIdx]);
+          var sunsetAt = new Date(fc.daily.sunset[dayIdx]);
+          var onLineAt;
+
+          if (dayIdx === 0 && !nightMode) {
+            onLineAt = new Date(now.getTime() + (state.washMins + state.hangMins) * 60000);
+          } else {
+            var startH = Math.floor(state.morningStartHour);
+            var startM = Math.round((state.morningStartHour - startH) * 60);
+            var morningStart = new Date(sunriseAt.getFullYear(), sunriseAt.getMonth(), sunriseAt.getDate(), startH, startM, 0);
+            onLineAt = new Date(morningStart.getTime() + (state.washMins + state.hangMins) * 60000);
+          }
+
+          var hoursLeft = (sunsetAt - onLineAt) / 3600000;
+          var slots = [];
+
+          for (var i = 0; i < fc.hourly.time.length; i++) {
+            var slotDate = new Date(fc.hourly.time[i]);
+            if (slotDate >= onLineAt && slotDate <= sunsetAt) {
+              slots.push({
+                temp: fc.hourly.temperature_2m[i],
+                hum: fc.hourly.relative_humidity_2m[i],
+                wind: fc.hourly.wind_speed_10m[i],
+                gusts: fc.hourly.wind_gusts_10m ? fc.hourly.wind_gusts_10m[i] : fc.hourly.wind_speed_10m[i],
+                rain: fc.hourly.precipitation_probability[i],
+                uv: fc.hourly.uv_index ? fc.hourly.uv_index[i] : 6
+              });
+            }
+          }
+
+          if (slots.length === 0) {
+            var fallbackIdx = Math.min(fc.hourly.time.length - 1, dayIdx * 24 + 13);
+            slots.push({
+              temp: fc.hourly.temperature_2m[fallbackIdx],
+              hum: fc.hourly.relative_humidity_2m[fallbackIdx],
+              wind: fc.hourly.wind_speed_10m[fallbackIdx],
+              gusts: fc.hourly.wind_gusts_10m ? fc.hourly.wind_gusts_10m[fallbackIdx] : fc.hourly.wind_speed_10m[fallbackIdx],
+              rain: fc.hourly.precipitation_probability[fallbackIdx],
+              uv: 6
+            });
+          }
+
+          var temp = Math.round(slots.reduce(function (s, x) { return s + x.temp; }, 0) / slots.length);
+          var wind = Math.round(slots.reduce(function (s, x) { return s + x.wind; }, 0) / slots.length);
+          var gusts = Math.max.apply(null, slots.map(function (x) { return x.gusts; }));
+          var hum = Math.round(slots.reduce(function (s, x) { return s + x.hum; }, 0) / slots.length);
+          var rain = Math.max.apply(null, slots.map(function (x) { return x.rain; }));
+          var uv = slots.reduce(function (s, x) { return s + x.uv; }, 0) / slots.length;
+
+          var tScore = Math.min(100, Math.max(0, ((temp - 10) / 20) * 100));
+          var wScore = Math.min(100, Math.max(15, (wind / 26) * 100));
+          var hScore = Math.min(100, Math.max(0, ((95 - hum) / 55) * 100));
+          var uScore = Math.min(100, (uv / 8) * 100);
+          var rainPenalty = rain * 0.85;
+
+          var score = Math.round(tScore * 0.30 + hScore * 0.30 + wScore * 0.25 + uScore * 0.15 - rainPenalty);
+          if (hoursLeft < 3.5 && hoursLeft > 0) score -= Math.round((3.5 - hoursLeft) * 14);
+          if (hoursLeft <= 0) score = 10;
+          score = Math.min(99, Math.max(8, score));
+
+          return buildVerdictOutput({
+            score: score,
+            temp: temp,
+            wind: wind,
+            gusts: gusts,
+            hum: hum,
+            rain: rain,
+            uv: uv,
+            hoursLeft: hoursLeft,
+            onLineAt: onLineAt,
+            sunsetAt: sunsetAt,
+            nightMode: nightMode,
+            dayIdx: dayIdx,
+            nightCalc: computeIfYouWashTonight(fc)
+          });
+        }
+
+        function buildVerdictOutput(m) {
+          var isLateDusk = !m.nightMode && m.dayIdx === 0 && m.hoursLeft < 2.5;
+          var isGale = m.gusts >= 45 || m.wind >= 45;
+          var isStale = false;
+          var isTomorrowView = m.nightMode || m.dayIdx === 1;
+
+          var tier = "go";
+          if (isLateDusk || m.rain >= 50 || m.score < 45) {
+            tier = "hold";
+          } else if (isStale || m.rain >= 25 || m.score < 72 || m.hoursLeft < 4.0) {
+            tier = "caution";
+          }
+
+          var dryingFactor = Math.max(0.55, Math.min(1.85, m.score / 80));
+          var stdHours = 2.3 / dryingFactor;
+          var dryByAt = new Date(m.onLineAt.getTime() + stdHours * 3600000);
+
+          var badgeLabel = "";
+          var badgeIcon = "";
+          var headline = "";
+          var subline = "";
+
+          if (tier === "go") {
+            badgeIcon = SVG_ICONS.checkCircle("#052E16", 18);
+            badgeLabel = m.nightMode ? "HANG IT TOMORROW" : "GO — HANG IT OUT";
+            if (isTomorrowView || m.dayIdx > 0) {
+              headline = "Tomorrow looks prime — on the line by " + formatTime12(m.onLineAt) + ".";
+              subline = "“Tomorrow’s breeze and sun will have your bath towels crispy by lunchtime.”";
+            } else {
+              headline = "Hit Start. On the line by " + formatTime12(m.onLineAt) + ", dry before dusk.";
+              subline = "“Today’s breeze is doing all the heavy lifting—your towels will be crispy.”";
+            }
+          } else if (tier === "caution") {
+            badgeIcon = SVG_ICONS.alertTriangle("#1C1917", 18);
+            badgeLabel = isStale
+              ? "CAUTION — VERIFY SKY"
+              : (m.nightMode ? "LIGHT LOADS TOMORROW" : "CAUTION — LIGHT LOADS");
+            if (isStale) {
+              headline = "Cached forecast is 14h old — peek at the sky first.";
+              subline = "“My crystal ball is foggy offline. Stick to quick-dry tees unless the sun is out.”";
+            } else if (m.rain >= 25) {
+              headline = "Playable window, but watch that " + m.rain + "% shower risk.";
+              subline = "“Tees and school uniforms will make it—keep heavy doonas in the basket.”";
+            } else {
+              headline = "Mild drying pace — stick to light loads before dusk.";
+              subline = "“Not a scorcher, not a washout. Heavy towels might stay damp around the hems.”";
+            }
+          } else {
+            badgeIcon = SVG_ICONS.stopOctagon("#1F050A", 18);
+            badgeLabel = m.nightMode ? "HOLD OFF TOMORROW" : "HOLD — NOT TODAY";
+            if (isLateDusk) {
+              headline = "Too late in the day to dry before sundown.";
+              subline = "“You can hit Start if you really want to wake up to mildly damp, musty clothes tomorrow morning.”";
+            } else if (m.rain >= 50) {
+              headline = "Hold fire — " + m.rain + "% rain chance will soak your load.";
+              subline = "“Unless you enjoy washing the same load twice, leave the basket alone.”";
+            } else {
+              headline = "Low drying index — clothes will sit damp and musty.";
+              subline = "“High humidity and weak breeze means damp collars by sunset. Wait it out.”";
+            }
+          }
+
+          return Object.assign({}, m, {
+            tier: tier,
+            badgeLabel: badgeLabel,
+            badgeIcon: badgeIcon,
+            headline: headline,
+            subline: subline,
+            isLateDusk: isLateDusk,
+            isGale: isGale,
+            isStale: isStale,
+            dryingFactor: dryingFactor,
+            dryByAt: dryByAt
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           F. RENDER FUNCTIONS
+           -------------------------------------------------------------------- */
+        function renderApp() {
+          var model = evaluateDryingModel();
+          renderTheme(model.nightMode);
+          renderBanners(model);
+          renderHeroCard(model);
+          renderSevenDayStrip(model.dayIdx);
+          renderAccordions(model);
+        }
+
+        function renderTheme(nightMode) {
+          var activeTheme = state.manualTheme || (nightMode ? "twilight" : "day");
+          document.documentElement.setAttribute("data-theme", activeTheme);
+          document.getElementById("metaThemeColor").setAttribute(
+            "content",
+            activeTheme === "twilight" ? "#11131A" : "#FAF6EE"
+          );
+          document.getElementById("themeBtnIcon").innerHTML =
+            activeTheme === "twilight" ? SVG_ICONS.moon("currentColor", 14) : SVG_ICONS.sun("currentColor", 14);
+          document.getElementById("themeBtnText").textContent =
+            activeTheme === "twilight" ? "Twilight" : "Day";
+        }
+
+        function renderBanners(m) {
+          // Gale Warning Banner
+          var galeEl = document.getElementById("galeBanner");
+          if (m.isGale) {
+            galeEl.classList.remove("hidden");
+            document.getElementById("galeSpeedText").textContent = Math.round(m.gusts) + " km/h";
+          } else {
+            galeEl.classList.add("hidden");
+          }
+
+          // Cache Banner
+          var cacheEl = document.getElementById("cacheBanner");
+          if (state.cacheAgeMins !== null && state.cacheAgeMins > 0) {
+            cacheEl.classList.remove("hidden");
+            document.getElementById("cacheBannerText").textContent = "Cached (Updated " + state.cacheAgeMins + "m ago)";
+          } else {
+            cacheEl.classList.add("hidden");
+          }
+        }
+
+        function renderHeroCard(m) {
+          var badgeEl = document.getElementById("heroWindowBadge");
+          var startPillEl = document.getElementById("morningStartPill");
+
+          if (m.nightMode) {
+            badgeEl.textContent = "TOMORROW";
+            startPillEl.classList.remove("hidden");
+          } else if (m.dayIdx > 0) {
+            var fc = state.forecast || createSyntheticForecast();
+            var wday = new Date(fc.daily.time[m.dayIdx] + "T12:00:00")
+              .toLocaleDateString("en-AU", { weekday: "short" }).toUpperCase();
+            badgeEl.textContent = wday + " WINDOW";
+            startPillEl.classList.remove("hidden");
+          } else {
+            badgeEl.textContent = "TODAY'S WINDOW";
+            startPillEl.classList.add("hidden");
+          }
+
+          document.getElementById("heroIndexScore").textContent = m.score;
+
+          var stoplightEl = document.getElementById("stoplightPill");
+          stoplightEl.style.backgroundColor = "var(--" + m.tier + "-bg)";
+          stoplightEl.style.color = "var(--" + m.tier + "-ink)";
+          document.getElementById("stoplightSvgSlot").innerHTML = m.badgeIcon;
+          document.getElementById("stoplightLabelText").textContent = m.badgeLabel;
+
+          document.getElementById("heroHeadline").textContent = m.headline;
+          document.getElementById("heroSubline").textContent = m.subline;
+          document.getElementById("onLineTimeText").textContent = formatTime12(m.onLineAt);
+          document.getElementById("dryByDuskText").textContent = formatTime12(m.dryByAt) + " / " + formatTime12(m.sunsetAt);
+
+          // Post-Sunset / Twilight Footer Box ("IF YOU WASH TONIGHT")
+          var nightBox = document.getElementById("nightWashPanel");
+          if (m.nightMode && m.nightCalc) {
+            nightBox.classList.remove("hidden");
+            var nc = m.nightCalc;
+            var onLineStr = formatTime12(nc.onLineTonight);
+            var morningDryStr = formatTime12(nc.estMorningDry);
+
+            var tagEl = document.getElementById("nightOnLineTag");
+            var statsEl = document.getElementById("nightStatsPill");
+            var copyEl = document.getElementById("nightAdviceCopy");
+
+            tagEl.textContent = "On the line by " + onLineStr;
+
+            if (nc.maxRain >= 40) {
+              statsEl.textContent = nc.avgTemp + "°C • " + nc.maxRain + "% rain";
+              tagEl.style.backgroundColor = "#FB7185";
+              copyEl.textContent = "On the line by " + onLineStr + " — overnight showers (" + nc.maxRain + "%) will soak it; wait for morning.";
+            } else if (nc.isDryBreezy) {
+              statsEl.textContent = nc.avgTemp + "°C • " + nc.avgWind + " km/h";
+              tagEl.style.backgroundColor = "#22C55E";
+              copyEl.textContent = "On the line by " + onLineStr + " — mostly dry by ~" + morningDryStr + " tomorrow.";
+            } else {
+              statsEl.textContent = nc.avgTemp + "°C • " + nc.avgHum + "% RH";
+              tagEl.style.backgroundColor = "#FACC15";
+              copyEl.textContent = "On the line by " + onLineStr + " — stays damp overnight (" + nc.avgHum + "% RH), likely dry ~" + morningDryStr + " tomorrow.";
+            }
+          } else {
+            nightBox.classList.add("hidden");
+          }
+
+          document.querySelectorAll("[data-sky]").forEach(function (btn) {
+            btn.classList.toggle("is-selected", btn.getAttribute("data-sky") === state.manualSky);
+          });
+        }
+
+        function renderSevenDayStrip(activeIdx) {
+          var fc = state.forecast || createSyntheticForecast();
+          var stripEl = document.getElementById("sevenDayStrip");
+          stripEl.innerHTML = "";
+
+          var items = [];
+          for (var i = 0; i < fc.daily.time.length; i++) {
+            var dt = new Date(fc.daily.time[i] + "T12:00:00");
+            var lbl = i === 0 ? "NOW" : dt.toLocaleDateString("en-AU", { weekday: "short" }).slice(0, 3).toUpperCase();
+            var maxT = Math.round(fc.daily.temperature_2m_max[i]);
+            var rain = fc.daily.precipitation_probability_max[i];
+            var maxW = Math.round(fc.daily.wind_speed_10m_max[i]);
+
+            var sc = Math.min(98, Math.max(10, Math.round(maxT * 2.1 + maxW * 0.8 - rain * 0.85)));
+            var tier = "go";
+            if (rain >= 50 || sc < 45) tier = "hold";
+            else if (rain >= 25 || sc < 72) tier = "caution";
+
+            items.push({ idx: i, label: lbl, maxT: maxT, rain: rain, score: sc, tier: tier });
+          }
+
+          var best = items.slice().sort(function (a, b) { return b.score - a.score; })[0];
+          document.getElementById("bestDayHeaderText").textContent = "BEST: " + best.label;
+
+          // 3+ consecutive HOLD days triggers Laundromat Call
+          var holdStreak = 0;
+          var washout = false;
+          items.forEach(function (d) {
+            if (d.tier === "hold") {
+              holdStreak++;
+              if (holdStreak >= 3) washout = true;
+            } else {
+              holdStreak = 0;
+            }
+          });
+          document.getElementById("washoutBanner").classList.toggle("hidden", !washout);
+
+          items.forEach(function (d) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "day-pill-btn" + (d.idx === activeIdx ? " is-active" : "");
+            btn.style.backgroundColor = "var(--" + d.tier + "-bg)";
+            btn.style.color = "var(--" + d.tier + "-ink)";
+            btn.setAttribute("aria-label", d.label + " " + d.tier.toUpperCase() + " " + d.maxT + "°C " + d.rain + "% rain");
+
+            var iconMarkup = d.tier === "hold"
+              ? SVG_ICONS.rain("#1F050A", 14)
+              : d.tier === "caution"
+                ? SVG_ICONS.cloud("#1C1917", 14)
+                : SVG_ICONS.sun("#052E16", 14);
+
+            var bestTag = (d.idx === best.idx && d.tier === "go")
+              ? '<span class="day-best-marker font-mono">BEST</span>'
+              : '<span class="day-name font-mono">' + d.label + '</span>';
+
+            btn.innerHTML =
+              bestTag +
+              '<span aria-hidden="true">' + iconMarkup + '</span>' +
+              '<span class="day-temp font-mono">' + d.maxT + '°</span>';
+
+            btn.addEventListener("click", function () {
+              state.selectedDayIdx = d.idx;
+              renderApp();
+            });
+
+            stripEl.appendChild(btn);
+          });
+
+          var current = items[activeIdx] || items[0];
+          var dayPrefix = (current.idx === best.idx && current.tier === "go")
+            ? current.label + " (BEST)"
+            : current.label;
+          document.getElementById("dayReadoutBar").textContent =
+            dayPrefix + ": " + current.tier.toUpperCase() + " • " + current.maxT + "°C • " + current.rain + "% rain";
+        }
+
+        function renderAccordions(m) {
+          // Accordion 1: Weather Proof
+          document.getElementById("proofTempText").textContent = m.temp + "°C";
+          document.getElementById("proofWindText").textContent = m.wind + " km/h";
+          document.getElementById("proofHumText").textContent = m.hum + "%";
+          document.getElementById("proofRainText").textContent = m.rain + "%";
+
+          // Accordion 2: Wash-to-Line Timers & Cycle Setup
+          document.querySelectorAll("[data-wash]").forEach(function (btn) {
+            btn.classList.toggle("is-selected", Number(btn.getAttribute("data-wash")) === state.washMins);
+          });
+          document.querySelectorAll("[data-hang]").forEach(function (btn) {
+            btn.classList.toggle("is-selected", Number(btn.getAttribute("data-hang")) === state.hangMins);
+          });
+
+          var totalLag = state.washMins + state.hangMins;
+          document.getElementById("totalBufferText").textContent = totalLag + " mins";
+          document.getElementById("cycleSummaryCaption").textContent = state.washMins + "m wash + ~" + state.hangMins + "m pegging";
+
+          // Accordion 3: Fabric Drying Estimates (Clean rows, NO checkboxes)
+          var fabricEl = document.getElementById("fabricListContainer");
+          fabricEl.innerHTML = "";
+
+          FABRICS.forEach(function (fab) {
+            var estHrs = Math.max(0.8, Math.round((fab.baseHours / m.dryingFactor) * 10) / 10);
+            var dryTime = new Date(m.onLineAt.getTime() + estHrs * 3600000);
+            var minsBeforeDusk = (m.sunsetAt - dryTime) / 60000;
+
+            var statusText = "Before Dusk";
+            var badgeBg = "#22C55E";
+            var badgeInk = "#052E16";
+
+            if (m.rain >= 50) {
+              statusText = "Rain Risk";
+              badgeBg = "#FB7185";
+              badgeInk = "#1F050A";
+            } else if (minsBeforeDusk < 0 || m.hoursLeft <= 0) {
+              statusText = "Past Dusk";
+              badgeBg = "#FB7185";
+              badgeInk = "#1F050A";
+            } else if (minsBeforeDusk <= 45 || m.rain >= 30) {
+              statusText = "Tight Window";
+              badgeBg = "#FACC15";
+              badgeInk = "#1C1917";
+            }
+
+            var row = document.createElement("div");
+            row.className = "fabric-item-row";
+            row.innerHTML =
+              '<div style="min-width:0;">' +
+                '<span class="fabric-item-title">' + fab.name + '</span>' +
+                '<span class="fabric-item-meta font-mono">Est. ' + estHrs.toFixed(1) + 'h • Dry ' + formatTime12(dryTime) + '</span>' +
+              '</div>' +
+              '<span class="fabric-badge font-mono" style="background-color:' + badgeBg + ';color:' + badgeInk + ';">' + statusText + '</span>';
+
+            fabricEl.appendChild(row);
+          });
+        }
+
+        /* --------------------------------------------------------------------
+           G. TWO-PHASE COUNTDOWN TIMER
+           -------------------------------------------------------------------- */
+        function syncTimerUi() {
+          var mins = Math.floor(state.timer.secondsLeft / 60);
+          var secs = state.timer.secondsLeft % 60;
+          document.getElementById("timerDigits").textContent =
+            String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+
+          var phaseBadge = document.getElementById("timerPhaseBadge");
+          var subHint = document.getElementById("timerSubHint");
+          var fastBtn = document.getElementById("demoFastFwdBtn");
+          var finBtn = document.getElementById("finishWashBtn");
+
+          if (state.timer.phase === 1) {
+            phaseBadge.textContent = "Phase 1: Washing (" + state.washMins + "m)";
+            phaseBadge.style.backgroundColor = "#FACC15";
+            subHint.textContent = "Chimes when ready to hang";
+            fastBtn.classList.remove("hidden");
+            finBtn.classList.remove("hidden");
+          } else {
+            phaseBadge.textContent = "Phase 2: Bring-In Before Dusk";
+            phaseBadge.style.backgroundColor = "#22C55E";
+            subHint.textContent = "On the line — bring in before sundown";
+            fastBtn.classList.add("hidden");
+            finBtn.classList.add("hidden");
+          }
+        }
+
+        function startWashCycleTimer() {
+          clearInterval(state.timer.intervalId);
+          state.timer.active = true;
+          state.timer.paused = false;
+          state.timer.phase = 1;
+          state.timer.secondsLeft = state.washMins * 60;
+
+          document.getElementById("timerRunningBox").classList.remove("hidden");
+          document.getElementById("startTimerBtn").classList.add("hidden");
+          document.getElementById("pauseTimerBtn").textContent = "Pause";
+          syncTimerUi();
+
+          state.timer.intervalId = setInterval(function () {
+            if (state.timer.paused) return;
+            if (state.timer.secondsLeft > 0) {
+              state.timer.secondsLeft--;
+              syncTimerUi();
+            } else if (state.timer.phase === 1) {
+              playChime();
+              enterPhaseTwoBringIn();
+            } else {
+              playChime();
+              resetCycleTimer();
+            }
+          }, 1000);
+        }
+
+        function enterPhaseTwoBringIn() {
+          state.timer.phase = 2;
+          var model = evaluateDryingModel();
+          var minsToDusk = Math.max(45, Math.round((model.sunsetAt - new Date()) / 60000));
+          state.timer.secondsLeft = minsToDusk * 60;
+          syncTimerUi();
+        }
+
+        function resetCycleTimer() {
+          clearInterval(state.timer.intervalId);
+          state.timer.active = false;
+          state.timer.paused = false;
+          document.getElementById("timerRunningBox").classList.add("hidden");
+          document.getElementById("startTimerBtn").classList.remove("hidden");
+        }
+
+        /* --------------------------------------------------------------------
+           H. EVENT LISTENERS
+           -------------------------------------------------------------------- */
+        function selectLocation(loc) {
+          state.location = loc;
+          state.selectedDayIdx = null;
+          saveLocation(loc);
+          document.getElementById("activeSuburbText").textContent = loc.name + ", " + loc.state;
+          document.getElementById("locationDrawer").classList.add("hidden");
+          document.getElementById("locPillBtn").setAttribute("aria-expanded", "false");
+          loadWeather(loc, false);
+        }
+
+        document.getElementById("locPillBtn").addEventListener("click", function () {
+          var drawer = document.getElementById("locationDrawer");
+          var closed = drawer.classList.toggle("hidden");
+          this.setAttribute("aria-expanded", String(!closed));
+        });
+
+        document.querySelectorAll("[data-preset]").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            selectLocation(AU_PRESETS[Number(this.getAttribute("data-preset"))]);
+          });
+        });
+
+        var debounceTimer = null;
+        document.getElementById("suburbInput").addEventListener("input", function () {
+          var q = this.value.trim();
+          var listEl = document.getElementById("suburbResultsList");
+          clearTimeout(debounceTimer);
+
+          if (q.length < 2) {
+            listEl.classList.add("hidden");
+            return;
+          }
+
+          debounceTimer = setTimeout(function () {
+            var hits = AU_PRESETS.filter(function (p) {
+              return p.name.toLowerCase().indexOf(q.toLowerCase()) !== -1 || p.postcode.indexOf(q) !== -1;
+            });
+
+            fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=5&language=en&format=json&countryCode=AU")
+              .then(function (r) { return r.json(); })
+              .then(function (json) {
+                if (json && json.results) {
+                  json.results.forEach(function (item) {
+                    var st = item.admin1 || "AU";
+                    var pc = (item.postcodes && item.postcodes[0]) || "";
+                    if (!hits.some(function (h) { return h.name === item.name && h.state === st; })) {
+                      hits.push({ name: item.name, state: st, postcode: pc, lat: item.latitude, lon: item.longitude });
+                    }
+                  });
+                }
+                renderSuburbList(hits);
+              })
+              .catch(function () {
+                renderSuburbList(hits);
+              });
+          }, 220);
+        });
+
+        function renderSuburbList(hits) {
+          var listEl = document.getElementById("suburbResultsList");
+          listEl.innerHTML = "";
+          if (!hits.length) {
+            listEl.innerHTML = "<li>No matching Australian suburb</li>";
+          } else {
+            hits.slice(0, 5).forEach(function (loc) {
+              var li = document.createElement("li");
+              li.innerHTML = "<span>" + loc.name + ", " + loc.state + "</span><span class='font-mono'>" + loc.postcode + "</span>";
+              li.addEventListener("click", function () {
+                selectLocation(loc);
+                document.getElementById("suburbInput").value = "";
+                listEl.classList.add("hidden");
+              });
+              listEl.appendChild(li);
+            });
+          }
+          listEl.classList.remove("hidden");
+        }
+
+        document.getElementById("gpsLocateBtn").addEventListener("click", function () {
+          if (!navigator.geolocation) {
+            selectLocation(AU_PRESETS[0]);
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              var lat = pos.coords.latitude;
+              var lon = pos.coords.longitude;
+              var resolved = { name: "Current Suburb", state: "AU", postcode: "", lat: lat, lon: lon };
+              AU_PRESETS.forEach(function (p) {
+                if (Math.hypot(p.lat - lat, p.lon - lon) < 0.25) {
+                  resolved = Object.assign({}, p, { lat: lat, lon: lon });
+                }
+              });
+              selectLocation(resolved);
+            },
+            function () {
+              selectLocation(AU_PRESETS[0]);
+            },
+            { timeout: 5000 }
+          );
+        });
+
+        document.getElementById("refreshWeatherBtn").addEventListener("click", function () {
+          loadWeather(state.location, true);
+        });
+
+        document.getElementById("themeToggleBtn").addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme");
+          state.manualTheme = cur === "day" ? "twilight" : "day";
+          renderApp();
+        });
+
+        document.getElementById("morningStartSelect").addEventListener("change", function () {
+          state.morningStartHour = Number(this.value);
+          renderApp();
+        });
+
+        document.querySelectorAll("[data-wash]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.washMins = Number(this.getAttribute("data-wash"));
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll("[data-hang]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.hangMins = Number(this.getAttribute("data-hang"));
+            renderApp();
+          });
+        });
+
+        document.getElementById("startTimerBtn").addEventListener("click", startWashCycleTimer);
+        document.getElementById("demoFastFwdBtn").addEventListener("click", function () {
+          state.timer.secondsLeft = Math.max(0, state.timer.secondsLeft - 600);
+          if (state.timer.secondsLeft === 0 && state.timer.phase === 1) {
+            playChime();
+            enterPhaseTwoBringIn();
+          } else {
+            syncTimerUi();
+          }
+        });
+        document.getElementById("finishWashBtn").addEventListener("click", function () {
+          playChime();
+          enterPhaseTwoBringIn();
+        });
+        document.getElementById("pauseTimerBtn").addEventListener("click", function () {
+          state.timer.paused = !state.timer.paused;
+          this.textContent = state.timer.paused ? "Resume" : "Pause";
+        });
+        document.getElementById("resetTimerBtn").addEventListener("click", resetCycleTimer);
+
+        document.querySelectorAll("[data-sky]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.manualSky = this.getAttribute("data-sky");
+            renderApp();
+          });
+        });
+
+        /* --------------------------------------------------------------------
+           I. BOOTSTRAP
+           -------------------------------------------------------------------- */
+        document.getElementById("activeSuburbText").textContent =
+          state.location.name + ", " + state.location.state;
+        state.forecast = createSyntheticForecast();
+        renderApp();
+        loadWeather(state.location, false);
+
+      } catch (err) {
+        console.error("SpinCast initialisation error:", err);
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>

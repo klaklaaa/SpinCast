@@ -54,7 +54,7 @@
       --ink-secondary: #D4CFC4;
       --ink-muted: #9BA1B8;
       --border-ink: #E6E1D6;
-      --shadow-ink: #000000;
+      --shadow-ink: #C4B5FD;
 
       --go-bg: #22C55E;
       --go-ink: #052E16;
@@ -1657,9 +1657,6 @@
            E. WINDOW SYNTHESIS & OVERNIGHT TIMELINE ENGINE
            -------------------------------------------------------------------- */
         function isNightMode() {
-          if (state.manualTheme === "twilight") return true;
-          if (state.manualTheme === "day") return false;
-
           var fc = state.forecast;
           if (fc && fc.daily && fc.daily.sunset && fc.daily.sunset[0]) {
             var now = new Date();
@@ -1672,10 +1669,6 @@
 
         function computeIfYouWashTonight(fc) {
           var now = new Date();
-          if (state.manualTheme === "twilight" && now.getHours() < 18) {
-            now.setHours(20, 15, 0, 0);
-          }
-
           var lagMins = state.washMins + state.hangMins;
           var onLineTonight = new Date(now.getTime() + lagMins * 60000);
           var sunriseTomorrow = (fc.daily && fc.daily.sunrise && fc.daily.sunrise[1])
@@ -2373,6 +2366,15 @@
         state.forecast = createSyntheticForecast();
         renderApp();
         loadWeather(state.location, false);
+
+        var lastClockMinute = new Date().getMinutes();
+        setInterval(function () {
+          var currentMinute = new Date().getMinutes();
+          if (currentMinute !== lastClockMinute) {
+            lastClockMinute = currentMinute;
+            renderApp();
+          }
+        }, 10000);
 
       } catch (err) {
         console.error("SpinCast initialisation error:", err);

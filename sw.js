@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spincast-v4';
+const CACHE_NAME = 'spincast-v5';
 const APP_SHELL = [
   './',
   './index.html',

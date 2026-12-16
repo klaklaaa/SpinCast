@@ -1,10 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" fill="#FACC15" />
-  <g transform="translate(84, 106) scale(13)" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="4" y="5" width="14" height="16" rx="2.5" fill="#FFFFFF" />
-    <path d="M4 9h14" />
-    <circle cx="11" cy="15" r="3.5" fill="#38BDF8" />
-    <circle cx="19.5" cy="4.5" r="2.2" fill="#FB923C" />
-    <path d="M19.5 1v1M23 4.5h-1" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#FACC15"/>
+  <!-- Sunburst Offset Shadow -->
+  <polygon points="348,54 374,116 436,92 422,158 484,180 434,226 472,282 406,294 410,360 350,330 318,388 282,332 224,364 226,298 162,290 198,234 146,190 206,164 190,100 254,122 280,58 316,114" fill="#11131A"/>
+  <!-- Tangerine Sunburst -->
+  <polygon points="336,42 362,104 424,80 410,146 472,168 422,214 460,270 394,282 398,348 338,318 306,376 270,320 212,352 214,286 150,278 186,222 134,178 194,152 178,88 242,110 268,46 304,102" fill="#FB923C" stroke="#11131A" stroke-width="18" stroke-linejoin="round"/>
+  <!-- Washing Machine Offset Shadow -->
+  <rect x="96" y="198" width="224" height="264" rx="22" fill="#11131A"/>
+  <!-- Washing Machine Body -->
+  <rect x="80" y="182" width="224" height="264" rx="22" fill="#FFFFFF" stroke="#11131A" stroke-width="18"/>
+  <!-- Top Control Panel Line -->
+  <line x1="80" y1="238" x2="304" y2="238" stroke="#11131A" stroke-width="18"/>
+  <!-- Cyan Drum Window -->
+  <circle cx="192" cy="342" r="64" fill="#38BDF8" stroke="#11131A" stroke-width="18"/>
 </svg>

@@ -218,12 +218,13 @@
       height: 38px;
       border-radius: 11px;
       background-color: #FACC15;
-      border: 2px solid var(--border-ink);
-      box-shadow: 3px 3px 0px var(--shadow-ink);
+      border: 2px solid #11131A;
+      box-shadow: 4px 4px 0px #11131A;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .brand-title {
@@ -965,9 +966,93 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(250, 246, 238, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-in-out;
+    }
+    [data-theme="twilight"] .loader-overlay {
+      background: rgba(17, 19, 26, 0.92);
+    }
+    .loader-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .loader-card {
+      background: #FFFFFF;
+      border: 2px solid #11131A;
+      border-radius: 16px;
+      padding: 24px 32px;
+      box-shadow: 4px 4px 0px #11131A;
+      text-align: center;
+      max-width: 280px;
+      width: 90%;
+    }
+    [data-theme="twilight"] .loader-card {
+      background: #1B1E2B;
+      border-color: #F8FAFC;
+      box-shadow: 4px 4px 0px #C4B5FD;
+    }
+    .loader-spin-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px auto;
+      border-radius: 14px;
+      border: 2px solid #11131A;
+      overflow: hidden;
+      animation: loader-pulse 1.1s ease-in-out infinite;
+    }
+    @keyframes loader-pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.06) rotate(4deg); }
+    }
+    .loader-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: #11131A;
+      margin-bottom: 6px;
+    }
+    [data-theme="twilight"] .loader-text {
+      color: #F8FAFC;
+    }
+    .loader-subtext {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      color: #64748B;
+    }
+    [data-theme="twilight"] .loader-subtext {
+      color: #94A3B8;
+    }
   </style>
 </head>
 <body>
+
+  <div id="loader" class="loader-overlay" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-spin-icon" id="loader-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%" aria-hidden="true">
+          <rect width="512" height="512" fill="#FACC15"/>
+          <polygon points="348,54 374,116 436,92 422,158 484,180 434,226 472,282 406,294 410,360 350,330 318,388 282,332 224,364 226,298 162,290 198,234 146,190 206,164 190,100 254,122 280,58 316,114" fill="#11131A"/>
+          <polygon points="336,42 362,104 424,80 410,146 472,168 422,214 460,270 394,282 398,348 338,318 306,376 270,320 212,352 214,286 150,278 186,222 134,178 194,152 178,88 242,110 268,46 304,102" fill="#FB923C" stroke="#11131A" stroke-width="18" stroke-linejoin="round"/>
+          <rect x="96" y="198" width="224" height="264" rx="22" fill="#11131A"/>
+          <rect x="80" y="182" width="224" height="264" rx="22" fill="#FFFFFF" stroke="#11131A" stroke-width="18"/>
+          <line x1="80" y1="238" x2="304" y2="238" stroke="#11131A" stroke-width="18"/>
+          <circle cx="192" cy="342" r="64" fill="#38BDF8" stroke="#11131A" stroke-width="18"/>
+        </svg>
+      </div>
+      <div class="loader-text">Spinning up forecast...</div>
+      <div id="loader-sub" class="loader-subtext">Fetching live drying data</div>
+    </div>
+  </div>
 
   <main class="app-shell">
 
@@ -977,13 +1062,15 @@
     <header class="top-header">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <!-- Custom Neo-Brutalist Top-Loader Drum + Sunbeam SVG -->
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="5" width="14" height="16" rx="2.5" fill="#FFFFFF"/>
-            <path d="M4 9h14"/>
-            <circle cx="11" cy="15" r="3.5" fill="#38BDF8"/>
-            <circle cx="19.5" cy="4.5" r="2.2" fill="#FB923C"/>
-            <path d="M19.5 1v1M23 4.5h-1"/>
+          <!-- Simplified Big-Sunburst Neo-Brutalist Logo -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+            <rect width="512" height="512" fill="#FACC15"/>
+            <polygon points="348,54 374,116 436,92 422,158 484,180 434,226 472,282 406,294 410,360 350,330 318,388 282,332 224,364 226,298 162,290 198,234 146,190 206,164 190,100 254,122 280,58 316,114" fill="#11131A"/>
+            <polygon points="336,42 362,104 424,80 410,146 472,168 422,214 460,270 394,282 398,348 338,318 306,376 270,320 212,352 214,286 150,278 186,222 134,178 194,152 178,88 242,110 268,46 304,102" fill="#FB923C" stroke="#11131A" stroke-width="18" stroke-linejoin="round"/>
+            <rect x="96" y="198" width="224" height="264" rx="22" fill="#11131A"/>
+            <rect x="80" y="182" width="224" height="264" rx="22" fill="#FFFFFF" stroke="#11131A" stroke-width="18"/>
+            <line x1="80" y1="238" x2="304" y2="238" stroke="#11131A" stroke-width="18"/>
+            <circle cx="192" cy="342" r="64" fill="#38BDF8" stroke="#11131A" stroke-width="18"/>
           </svg>
         </div>
         <h1 class="font-display brand-title">SpinCast</h1>
@@ -1593,6 +1680,18 @@
         /* --------------------------------------------------------------------
            D. LIVE OPEN-METEO WEATHER INGESTION WITH 30-MIN CACHE
            -------------------------------------------------------------------- */
+        function showLoader(subtext) {
+          var loader = document.getElementById("loader");
+          var sub = document.getElementById("loader-sub");
+          if (sub && subtext) sub.textContent = subtext;
+          if (loader) loader.classList.add("active");
+        }
+
+        function hideLoader() {
+          var loader = document.getElementById("loader");
+          if (loader) loader.classList.remove("active");
+        }
+
         function loadWeather(loc, forceRefresh) {
           var key = cacheKeyFor(loc);
           if (!forceRefresh) {
@@ -1605,7 +1704,10 @@
                   state.forecast = parsed.data;
                   state.cacheAgeMins = Math.round(ageMs / 60000);
                   renderApp();
-                  if (ageMs < CACHE_TTL_MS) return;
+                  if (ageMs < CACHE_TTL_MS) {
+                    hideLoader();
+                    return;
+                  }
                 }
               }
             } catch (e) {}
@@ -1648,10 +1750,17 @@
                   state.forecast = createSyntheticForecast();
                 }
                 renderApp();
+              })
+              .finally(function () {
+                hideLoader();
               });
           } catch (e) {
-            state.forecast = createSyntheticForecast();
-            renderApp();
+            try {
+              state.forecast = createSyntheticForecast();
+              renderApp();
+            } finally {
+              hideLoader();
+            }
           }
         }
 
@@ -2202,7 +2311,8 @@
         /* --------------------------------------------------------------------
            H. EVENT LISTENERS
            -------------------------------------------------------------------- */
-        function selectLocation(loc) {
+        function selectLocation(loc, loaderText) {
+          showLoader(loaderText || "Checking Australian radar...");
           state.location = loc;
           state.selectedDayIdx = null;
           saveLocation(loc);
@@ -2281,8 +2391,9 @@
         }
 
         document.getElementById("gpsLocateBtn").addEventListener("click", function () {
+          showLoader("Locating your washing line...");
           if (!navigator.geolocation) {
-            selectLocation(AU_PRESETS[0]);
+            selectLocation(AU_PRESETS[0], "Locating your washing line...");
             return;
           }
           navigator.geolocation.getCurrentPosition(
@@ -2295,16 +2406,17 @@
                   resolved = Object.assign({}, p, { lat: lat, lon: lon });
                 }
               });
-              selectLocation(resolved);
+              selectLocation(resolved, "Locating your washing line...");
             },
             function () {
-              selectLocation(AU_PRESETS[0]);
+              selectLocation(AU_PRESETS[0], "Locating your washing line...");
             },
             { timeout: 5000 }
           );
         });
 
         document.getElementById("refreshWeatherBtn").addEventListener("click", function () {
+          showLoader("Refreshing hourly data...");
           loadWeather(state.location, true);
         });
 

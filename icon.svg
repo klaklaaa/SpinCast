@@ -1,28 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-  <!-- Background -->
-  <rect width="512" height="512" fill="#FAF6EE" />
-
-  <!-- Sunbeam Corner Badge -->
-  <g stroke="#11131A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="396" y1="52" x2="396" y2="76" />
-    <line x1="460" y1="116" x2="436" y2="116" />
-    <line x1="441" y1="71" x2="424" y2="88" />
-    <circle cx="396" cy="116" r="36" fill="#FB923C" />
-  </g>
-
-  <!-- Neo-Brutalist Hard Offset Shadow -->
-  <rect x="116" y="132" width="272" height="304" rx="40" fill="#11131A" />
-
-  <!-- Top-Loader Washing Machine Body -->
-  <g stroke="#11131A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="100" y="116" width="272" height="304" rx="40" fill="#FFFFFF" />
-    <line x1="100" y1="196" x2="372" y2="196" />
-    <!-- Control Dial -->
-    <line x1="148" y1="156" x2="212" y2="156" />
-    <circle cx="316" cy="156" r="10" fill="#FACC15" stroke-width="12" />
-    <!-- Washing Drum Silhouette -->
-    <circle cx="236" cy="308" r="72" fill="#38BDF8" />
-    <!-- Inner Water Swirl -->
-    <path d="M196 308a40 40 0 0 1 80 0" fill="none" stroke="#11131A" stroke-width="14" />
+  <rect width="512" height="512" fill="#FACC15" />
+  <g transform="translate(84, 106) scale(13)" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="5" width="14" height="16" rx="2.5" fill="#FFFFFF" />
+    <path d="M4 9h14" />
+    <circle cx="11" cy="15" r="3.5" fill="#38BDF8" />
+    <circle cx="19.5" cy="4.5" r="2.2" fill="#FB923C" />
+    <path d="M19.5 1v1M23 4.5h-1" />
   </g>
 </svg>

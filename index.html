@@ -851,83 +851,48 @@
       font-weight: 700;
     }
 
-    /* Accordion 2: Wash-to-Line Timers & Cycle Setup */
-    .field-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 6px;
-      color: #11131A;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Accordion 2: Fabric Drying Estimates (Clean rows, NO checkboxes) */
+    .fabric-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    /* High-contrast unselected & selected buttons (never dimmed/disabled looking) */
-    .cycle-pill-btn {
-      background-color: #FFFFFF;
-      color: #11131A;
-      border-color: #11131A;
-      box-shadow: 3px 3px 0px #11131A;
-      font-size: 12px;
-      padding: 8px 6px;
-    }
-
-    .cycle-pill-btn.is-selected {
-      background-color: #FACC15;
-      color: #11131A;
-      box-shadow: 1px 1px 0px #11131A;
-      transform: translate(2px, 2px);
-    }
-
-    .timer-box {
+    .fabric-filter-chip {
+      appearance: none;
       background-color: #FFFFFF;
       color: #11131A;
       border: 2px solid #11131A;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .timer-idle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .timer-running-box {
-      background-color: #11131A;
-      color: #FFFFFF;
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .timer-readout {
-      font-size: 26px;
+      border-radius: 999px;
+      box-shadow: 2px 2px 0px #11131A;
+      font-family: inherit;
+      font-size: 11px;
       font-weight: 700;
-      color: #22C55E;
-      line-height: 1.1;
+      line-height: 1.2;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
     }
 
-    /* Accordion 3: Fabric Drying Estimates (Clean rows, NO checkboxes) */
+    .fabric-filter-chip:active,
+    .fabric-filter-chip.is-selected {
+      background-color: #FACC15;
+      color: #11131A;
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px #11131A;
+    }
+
+    .fabric-filter-chip:focus-visible {
+      outline: 3px solid #11131A;
+      outline-offset: 2px;
+    }
+
+    .fabric-rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .fabric-item-row {
       background-color: #FFFFFF;
       color: #11131A;
@@ -965,6 +930,14 @@
       border: 1.5px solid #11131A;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .fabric-fine-print {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #1E293B;
     }
 
     .loader-overlay {
@@ -1345,101 +1318,7 @@
       </div>
     </details>
 
-    <!-- ACCORDION 2: WASH-TO-LINE TIMERS & CYCLE SETUP -->
-    <details class="nb-card-lilac nb-accordion">
-      <summary>
-        <div class="acc-header-left">
-          <span class="acc-badge-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>
-            </svg>
-          </span>
-          <div class="acc-text-col">
-            <span class="font-display acc-heading">Wash-to-Line Timers &amp; Cycle Setup</span>
-            <span id="cycleSummaryCaption" class="acc-caption">70m wash + ~7m pegging</span>
-          </div>
-        </div>
-        <svg class="acc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6"/>
-        </svg>
-      </summary>
-
-      <div class="acc-content">
-        <!-- Wash + Spin Duration -->
-        <div>
-          <span class="field-label font-mono">Wash + Spin Duration</span>
-          <div class="grid-3">
-            <button type="button" class="nb-btn cycle-pill-btn font-mono" data-wash="60">60m</button>
-            <button type="button" class="nb-btn cycle-pill-btn font-mono is-selected" data-wash="70">70m</button>
-            <button type="button" class="nb-btn cycle-pill-btn font-mono" data-wash="80">80m</button>
-          </div>
-        </div>
-
-        <!-- Hanging Buffer Toggle (High-contrast unselected state) -->
-        <div>
-          <span class="field-label font-mono">Hanging Buffer</span>
-          <div class="grid-2">
-            <button type="button" class="nb-btn cycle-pill-btn is-selected" data-hang="7">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 3h6l1 9-2 9h-4l-2-9 1-9Z"/><path d="M8 9h8"/>
-              </svg>
-              <span>Standard (~7m)</span>
-            </button>
-            <button type="button" class="nb-btn cycle-pill-btn" data-hang="15">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 2h7v8l3 4a4 4 0 0 1-5.5 5.5L8 14V2Z"/>
-              </svg>
-              <span>Socks &amp; Knickers (+15m)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Two-Phase Countdown Timer -->
-        <div class="timer-box">
-          <div class="timer-idle-row">
-            <div>
-              <span class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;color:#4B5563;display:block;">Wash-to-Line Buffer</span>
-              <span id="totalBufferText" class="font-mono" style="font-size:14px;font-weight:700;">77 mins</span>
-            </div>
-            <button id="startTimerBtn" type="button" class="nb-btn" style="background-color:#22C55E;color:#052E16;border-color:#11131A;box-shadow:3px 3px 0px #11131A;font-size:12px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21 5 3"/>
-              </svg>
-              <span>Start Wash Timer</span>
-            </button>
-          </div>
-
-          <div id="timerRunningBox" class="timer-running-box hidden" role="timer" aria-live="polite">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span id="timerPhaseBadge" class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;background:#FACC15;color:#11131A;padding:2px 7px;border-radius:6px;">
-                Phase 1: Washing
-              </span>
-              <div style="display:flex;gap:4px;">
-                <button id="demoFastFwdBtn" type="button" class="font-mono" style="background:#FFFFFF;color:#11131A;border:none;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;">
-                  Demo -10m
-                </button>
-                <button id="finishWashBtn" type="button" class="font-mono" style="background:#38BDF8;color:#11131A;border:none;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;cursor:pointer;">
-                  Finish Wash
-                </button>
-              </div>
-            </div>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <div>
-                <div id="timerDigits" class="timer-readout font-mono">70:00</div>
-                <span id="timerSubHint" style="font-size:11px;color:#D1D5DB;">Chimes when ready to hang</span>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button id="pauseTimerBtn" type="button" class="nb-btn" style="background:#FFFFFF;color:#11131A;border-color:#FFFFFF;box-shadow:none;font-size:11px;min-height:34px;padding:4px 9px;">Pause</button>
-                <button id="resetTimerBtn" type="button" class="nb-btn" style="background:#FB7185;color:#1F050A;border-color:#FFFFFF;box-shadow:none;font-size:11px;min-height:34px;padding:4px 9px;">Reset</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- ACCORDION 3: FABRIC DRYING ESTIMATES (NO CHECKBOXES) -->
+    <!-- ACCORDION 2: FABRIC DRYING ESTIMATES (NO CHECKBOXES) -->
     <details class="nb-card-cyan nb-accordion">
       <summary>
         <div class="acc-header-left">
@@ -1458,7 +1337,17 @@
         </svg>
       </summary>
 
-      <div id="fabricListContainer" class="acc-content"></div>
+      <div class="acc-content">
+        <div id="fabricFilterChips" class="fabric-filter-chips" role="group" aria-label="Filter fabrics by weight">
+          <button type="button" class="fabric-filter-chip is-selected" data-fabric-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="fabric-filter-chip" data-fabric-filter="light" aria-pressed="false">Light</button>
+          <button type="button" class="fabric-filter-chip" data-fabric-filter="medium" aria-pressed="false">Medium</button>
+          <button type="button" class="fabric-filter-chip" data-fabric-filter="heavy" aria-pressed="false">Heavy</button>
+          <button type="button" class="fabric-filter-chip" data-fabric-filter="bulky" aria-pressed="false">Bulky</button>
+        </div>
+        <div id="fabricListContainer" class="fabric-rows-list"></div>
+        <p class="fabric-fine-print">Fine print: Drying times are estimates only — real line drying depends on shade, breeze, fabric weave, and how hard your machine spins.</p>
+      </div>
     </details>
 
   </main>
@@ -1481,11 +1370,17 @@
         ];
 
         var FABRICS = [
-          { name: "Tees & Activewear", baseHours: 1.6 },
-          { name: "School Uniforms", baseHours: 2.0 },
-          { name: "Bed Sheets", baseHours: 2.7 },
-          { name: "Bath Towels", baseHours: 4.0 },
-          { name: "Heavy Doonas", baseHours: 6.0 }
+          { name: "Muslin & Baby Clothes", category: "light", baseHours: 1.2 },
+          { name: "Linen", category: "light", baseHours: 1.5 },
+          { name: "Tees & Activewear", category: "light", baseHours: 1.8 },
+          { name: "Cotton Tops", category: "light", baseHours: 2.2 },
+          { name: "School Uniforms", category: "medium", baseHours: 2.5 },
+          { name: "Bed Sheets", category: "medium", baseHours: 3.4 },
+          { name: "Denim & Jeans", category: "heavy", baseHours: 4.8 },
+          { name: "Bath Towels", category: "heavy", baseHours: 5.4 },
+          { name: "Winter Clothes & Knits", category: "heavy", baseHours: 6.4 },
+          { name: "Jackets & Coats", category: "bulky", baseHours: 7.5 },
+          { name: "Heavy Doonas", category: "bulky", baseHours: 8.8 }
         ];
 
         var SVG_ICONS = {
@@ -1516,24 +1411,17 @@
            B. STATE & CACHE HELPERS
            -------------------------------------------------------------------- */
         var CACHE_TTL_MS = 30 * 60 * 1000;
+        var WASH_TO_LINE_LAG_MINS = 75;
 
         var state = {
           location: loadLocation(),
-          washMins: 70,
-          hangMins: 7,
           morningStartHour: 8.5,
           selectedDayIdx: null,
+          fabricFilter: "all",
           manualTheme: null,
           manualSky: "sunny",
           forecast: null,
-          cacheAgeMins: null,
-          timer: {
-            active: false,
-            paused: false,
-            phase: 1,
-            secondsLeft: 0,
-            intervalId: null
-          }
+          cacheAgeMins: null
         };
 
         function loadLocation() {
@@ -1560,27 +1448,6 @@
             minute: "2-digit",
             hour12: true
           }).toUpperCase();
-        }
-
-        function playChime() {
-          try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            var ctx = new AudioCtx();
-            var notes = [587.33, 880];
-            notes.forEach(function (freq, idx) {
-              var osc = ctx.createOscillator();
-              var gain = ctx.createGain();
-              osc.type = "triangle";
-              osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
-              gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.16);
-              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(ctx.currentTime + idx * 0.16);
-              osc.stop(ctx.currentTime + idx * 0.16 + 0.46);
-            });
-          } catch (e) {}
         }
 
         /* --------------------------------------------------------------------
@@ -1783,7 +1650,7 @@
 
         function computeIfYouWashTonight(fc) {
           var now = new Date();
-          var lagMins = state.washMins + state.hangMins;
+          var lagMins = WASH_TO_LINE_LAG_MINS;
           var onLineTonight = new Date(now.getTime() + lagMins * 60000);
           var sunriseTomorrow = (fc.daily && fc.daily.sunrise && fc.daily.sunrise[1])
             ? new Date(fc.daily.sunrise[1])
@@ -1881,12 +1748,12 @@
           var onLineAt;
 
           if (dayIdx === 0 && !nightMode) {
-            onLineAt = new Date(now.getTime() + (state.washMins + state.hangMins) * 60000);
+            onLineAt = new Date(now.getTime() + WASH_TO_LINE_LAG_MINS * 60000);
           } else {
             var startH = Math.floor(state.morningStartHour);
             var startM = Math.round((state.morningStartHour - startH) * 60);
             var morningStart = new Date(sunriseAt.getFullYear(), sunriseAt.getMonth(), sunriseAt.getDate(), startH, startM, 0);
-            onLineAt = new Date(morningStart.getTime() + (state.washMins + state.hangMins) * 60000);
+            onLineAt = new Date(morningStart.getTime() + WASH_TO_LINE_LAG_MINS * 60000);
           }
 
           var hoursLeft = (sunsetAt - onLineAt) / 3600000;
@@ -2257,23 +2124,19 @@
             climatePillEl.textContent = CLIMATE_LABELS[m.climateProfile] || CLIMATE_LABELS.temperate;
           }
 
-          // Accordion 2: Wash-to-Line Timers & Cycle Setup
-          document.querySelectorAll("[data-wash]").forEach(function (btn) {
-            btn.classList.toggle("is-selected", Number(btn.getAttribute("data-wash")) === state.washMins);
-          });
-          document.querySelectorAll("[data-hang]").forEach(function (btn) {
-            btn.classList.toggle("is-selected", Number(btn.getAttribute("data-hang")) === state.hangMins);
+          // Accordion 2: Fabric Drying Estimates (Clean rows, NO checkboxes)
+          document.querySelectorAll("[data-fabric-filter]").forEach(function (chip) {
+            var isSelected = chip.getAttribute("data-fabric-filter") === state.fabricFilter;
+            chip.classList.toggle("is-selected", isSelected);
+            chip.setAttribute("aria-pressed", String(isSelected));
           });
 
-          var totalLag = state.washMins + state.hangMins;
-          document.getElementById("totalBufferText").textContent = totalLag + " mins";
-          document.getElementById("cycleSummaryCaption").textContent = state.washMins + "m wash + ~" + state.hangMins + "m pegging";
-
-          // Accordion 3: Fabric Drying Estimates (Clean rows, NO checkboxes)
           var fabricEl = document.getElementById("fabricListContainer");
           fabricEl.innerHTML = "";
 
-          FABRICS.forEach(function (fab) {
+          FABRICS.filter(function (fab) {
+            return state.fabricFilter === "all" || fab.category === state.fabricFilter;
+          }).forEach(function (fab) {
             var estHrs = Math.max(0.8, Math.round((fab.baseHours / m.dryingFactor) * 10) / 10);
             var dryTime = new Date(m.onLineAt.getTime() + estHrs * 3600000);
             var minsBeforeDusk = (m.sunsetAt - dryTime) / 60000;
@@ -2307,78 +2170,6 @@
 
             fabricEl.appendChild(row);
           });
-        }
-
-        /* --------------------------------------------------------------------
-           G. TWO-PHASE COUNTDOWN TIMER
-           -------------------------------------------------------------------- */
-        function syncTimerUi() {
-          var mins = Math.floor(state.timer.secondsLeft / 60);
-          var secs = state.timer.secondsLeft % 60;
-          document.getElementById("timerDigits").textContent =
-            String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
-
-          var phaseBadge = document.getElementById("timerPhaseBadge");
-          var subHint = document.getElementById("timerSubHint");
-          var fastBtn = document.getElementById("demoFastFwdBtn");
-          var finBtn = document.getElementById("finishWashBtn");
-
-          if (state.timer.phase === 1) {
-            phaseBadge.textContent = "Phase 1: Washing (" + state.washMins + "m)";
-            phaseBadge.style.backgroundColor = "#FACC15";
-            subHint.textContent = "Chimes when ready to hang";
-            fastBtn.classList.remove("hidden");
-            finBtn.classList.remove("hidden");
-          } else {
-            phaseBadge.textContent = "Phase 2: Bring-In Before Dusk";
-            phaseBadge.style.backgroundColor = "#22C55E";
-            subHint.textContent = "On the line — bring in before sundown";
-            fastBtn.classList.add("hidden");
-            finBtn.classList.add("hidden");
-          }
-        }
-
-        function startWashCycleTimer() {
-          clearInterval(state.timer.intervalId);
-          state.timer.active = true;
-          state.timer.paused = false;
-          state.timer.phase = 1;
-          state.timer.secondsLeft = state.washMins * 60;
-
-          document.getElementById("timerRunningBox").classList.remove("hidden");
-          document.getElementById("startTimerBtn").classList.add("hidden");
-          document.getElementById("pauseTimerBtn").textContent = "Pause";
-          syncTimerUi();
-
-          state.timer.intervalId = setInterval(function () {
-            if (state.timer.paused) return;
-            if (state.timer.secondsLeft > 0) {
-              state.timer.secondsLeft--;
-              syncTimerUi();
-            } else if (state.timer.phase === 1) {
-              playChime();
-              enterPhaseTwoBringIn();
-            } else {
-              playChime();
-              resetCycleTimer();
-            }
-          }, 1000);
-        }
-
-        function enterPhaseTwoBringIn() {
-          state.timer.phase = 2;
-          var model = evaluateDryingModel();
-          var minsToDusk = Math.max(45, Math.round((model.sunsetAt - new Date()) / 60000));
-          state.timer.secondsLeft = minsToDusk * 60;
-          syncTimerUi();
-        }
-
-        function resetCycleTimer() {
-          clearInterval(state.timer.intervalId);
-          state.timer.active = false;
-          state.timer.paused = false;
-          document.getElementById("timerRunningBox").classList.add("hidden");
-          document.getElementById("startTimerBtn").classList.remove("hidden");
         }
 
         /* --------------------------------------------------------------------
@@ -2518,39 +2309,12 @@
           renderApp();
         });
 
-        document.querySelectorAll("[data-wash]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            state.washMins = Number(this.getAttribute("data-wash"));
+        document.querySelectorAll("[data-fabric-filter]").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            state.fabricFilter = this.getAttribute("data-fabric-filter");
             renderApp();
           });
         });
-
-        document.querySelectorAll("[data-hang]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            state.hangMins = Number(this.getAttribute("data-hang"));
-            renderApp();
-          });
-        });
-
-        document.getElementById("startTimerBtn").addEventListener("click", startWashCycleTimer);
-        document.getElementById("demoFastFwdBtn").addEventListener("click", function () {
-          state.timer.secondsLeft = Math.max(0, state.timer.secondsLeft - 600);
-          if (state.timer.secondsLeft === 0 && state.timer.phase === 1) {
-            playChime();
-            enterPhaseTwoBringIn();
-          } else {
-            syncTimerUi();
-          }
-        });
-        document.getElementById("finishWashBtn").addEventListener("click", function () {
-          playChime();
-          enterPhaseTwoBringIn();
-        });
-        document.getElementById("pauseTimerBtn").addEventListener("click", function () {
-          state.timer.paused = !state.timer.paused;
-          this.textContent = state.timer.paused ? "Resume" : "Pause";
-        });
-        document.getElementById("resetTimerBtn").addEventListener("click", resetCycleTimer);
 
         document.querySelectorAll("[data-sky]").forEach(function (btn) {
           btn.addEventListener("click", function () {

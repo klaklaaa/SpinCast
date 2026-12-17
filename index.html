@@ -1095,7 +1095,7 @@
     <!-- Inline Suburb & Postcode Search Drawer -->
     <section id="locationDrawer" class="nb-card location-drawer hidden" aria-label="Australian Suburb Search">
       <div class="search-bar-row">
-        <input id="suburbInput" type="text" class="search-input" placeholder="Suburb or postcode (e.g. Minto, 2566)" autocomplete="off" aria-label="Australian suburb or postcode" />
+        <input id="suburbInput" type="text" class="search-input" placeholder="Search suburb or city (e.g. Minto, Makati)" autocomplete="off" aria-label="Search suburb or city" />
         <button id="gpsLocateBtn" type="button" class="nb-btn" style="background-color:#38BDF8;color:#11131A;font-size:11px;white-space:nowrap;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#11131A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
@@ -1140,7 +1140,7 @@
           <circle cx="12" cy="13" r="4"/>
           <path d="M7 7h2"/>
         </svg>
-        <span>LAUNDROMAT CALL: 3+ wet days ahead — plan a quick self-serve spin-dry run.</span>
+        <span id="washoutBannerText">LAUNDROMAT CALL: 3+ wet days ahead — plan a quick self-serve spin-dry run.</span>
       </div>
     </div>
 
@@ -1339,6 +1339,9 @@
             </div>
           </div>
         </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <span id="climateProfilePill" class="nb-pill font-mono" style="background-color:var(--bg-subtle);color:var(--ink-muted);font-size:10px;padding:3px 9px;border-width:1.5px;">Climate: Temperate</span>
+        </div>
       </div>
     </details>
 
@@ -1470,11 +1473,11 @@
            A. PRESETS & BESPOKE 2PX NEO-BRUTALIST SVG ICONS
            -------------------------------------------------------------------- */
         var AU_PRESETS = [
-          { name: "Sydney CBD", state: "NSW", postcode: "2000", lat: -33.8688, lon: 151.2093 },
-          { name: "Minto", state: "NSW", postcode: "2566", lat: -34.0275, lon: 150.8481 },
-          { name: "Melbourne", state: "VIC", postcode: "3000", lat: -37.8136, lon: 144.9631 },
-          { name: "Brisbane", state: "QLD", postcode: "4000", lat: -27.4705, lon: 153.0260 },
-          { name: "Perth", state: "WA", postcode: "6000", lat: -31.9505, lon: 115.8605 }
+          { name: "Sydney CBD", state: "NSW", country: "Australia", postcode: "2000", lat: -33.8688, lon: 151.2093 },
+          { name: "Minto", state: "NSW", country: "Australia", postcode: "2566", lat: -34.0275, lon: 150.8481 },
+          { name: "Melbourne", state: "VIC", country: "Australia", postcode: "3000", lat: -37.8136, lon: 144.9631 },
+          { name: "Brisbane", state: "QLD", country: "Australia", postcode: "4000", lat: -27.4705, lon: 153.0260 },
+          { name: "Perth", state: "WA", country: "Australia", postcode: "6000", lat: -31.9505, lon: 115.8605 }
         ];
 
         var FABRICS = [
@@ -1830,6 +1833,43 @@
           };
         }
 
+        var CLIMATE_LABELS = {
+          temperate: "Climate: Temperate",
+          tropical: "Climate: Tropical / Humid",
+          cold: "Climate: Cold / Frost"
+        };
+
+        function classifyClimateProfile(fc, dayIdx, lat, windowMaxTemp) {
+          var dayStr = fc.daily && fc.daily.time && fc.daily.time[dayIdx];
+          var dayTemps = [];
+          var dayHums = [];
+
+          if (fc.hourly && fc.hourly.time) {
+            for (var i = 0; i < fc.hourly.time.length; i++) {
+              var matchesDay = dayStr
+                ? fc.hourly.time[i].slice(0, 10) === dayStr
+                : (i >= dayIdx * 24 && i < (dayIdx + 1) * 24);
+              if (matchesDay) {
+                dayTemps.push(fc.hourly.temperature_2m[i]);
+                dayHums.push(fc.hourly.relative_humidity_2m[i]);
+              }
+            }
+          }
+
+          var overnightLow = dayTemps.length ? Math.min.apply(null, dayTemps) : 15;
+          var avgDailyHum = dayHums.length
+            ? dayHums.reduce(function (a, b) { return a + b; }, 0) / dayHums.length
+            : 50;
+
+          if (Math.abs(lat) <= 23.5 || (overnightLow >= 22 && avgDailyHum >= 65)) {
+            return "tropical";
+          }
+          if (windowMaxTemp <= 5) {
+            return "cold";
+          }
+          return "temperate";
+        }
+
         function evaluateDryingModel() {
           var nightMode = isNightMode();
           var dayIdx = state.selectedDayIdx !== null ? state.selectedDayIdx : (nightMode ? 1 : 0);
@@ -1879,21 +1919,32 @@
           }
 
           var temp = Math.round(slots.reduce(function (s, x) { return s + x.temp; }, 0) / slots.length);
+          var windowMaxTemp = Math.max.apply(null, slots.map(function (x) { return x.temp; }));
           var wind = Math.round(slots.reduce(function (s, x) { return s + x.wind; }, 0) / slots.length);
           var gusts = Math.max.apply(null, slots.map(function (x) { return x.gusts; }));
           var hum = Math.round(slots.reduce(function (s, x) { return s + x.hum; }, 0) / slots.length);
           var rain = Math.max.apply(null, slots.map(function (x) { return x.rain; }));
           var uv = slots.reduce(function (s, x) { return s + x.uv; }, 0) / slots.length;
 
+          var lat = state.location && typeof state.location.lat === "number" ? state.location.lat : -33.8688;
+          var climateProfile = classifyClimateProfile(fc, dayIdx, lat, windowMaxTemp);
+
           var tScore = Math.min(100, Math.max(0, ((temp - 10) / 20) * 100));
           var wScore = Math.min(100, Math.max(15, (wind / 26) * 100));
           var hScore = Math.min(100, Math.max(0, ((95 - hum) / 55) * 100));
+          if (climateProfile === "tropical" && temp >= 29 && uv >= 5 && rain < 40) {
+            hScore = hScore + (100 - hScore) * 0.80;
+          }
           var uScore = Math.min(100, (uv / 8) * 100);
           var rainPenalty = rain * 0.85;
 
           var score = Math.round(tScore * 0.30 + hScore * 0.30 + wScore * 0.25 + uScore * 0.15 - rainPenalty);
           if (hoursLeft < 3.5 && hoursLeft > 0) score -= Math.round((3.5 - hoursLeft) * 14);
           if (hoursLeft <= 0) score = 10;
+          if (climateProfile === "cold") {
+            if (temp <= 0) score = Math.min(score, 35);
+            else if (temp <= 5) score = Math.min(score, 68);
+          }
           score = Math.min(99, Math.max(8, score));
 
           return buildVerdictOutput({
@@ -1909,6 +1960,7 @@
             sunsetAt: sunsetAt,
             nightMode: nightMode,
             dayIdx: dayIdx,
+            climateProfile: climateProfile,
             nightCalc: computeIfYouWashTonight(fc)
           });
         }
@@ -1918,11 +1970,12 @@
           var isGale = m.gusts >= 45 || m.wind >= 45;
           var isStale = false;
           var isTomorrowView = m.nightMode || m.dayIdx === 1;
+          var isFreezing = m.climateProfile === "cold" && m.temp <= 0;
 
           var tier = "go";
-          if (isLateDusk || m.rain >= 50 || m.score < 45) {
+          if (isFreezing || isLateDusk || m.rain >= 50 || m.score < 45) {
             tier = "hold";
-          } else if (isStale || m.rain >= 25 || m.score < 72 || m.hoursLeft < 4.0) {
+          } else if (isStale || m.rain >= 25 || m.score < 72 || m.hoursLeft < 4.0 || (m.climateProfile === "cold" && m.temp <= 5)) {
             tier = "caution";
           }
 
@@ -1940,10 +1993,14 @@
             badgeLabel = m.nightMode ? "HANG IT TOMORROW" : "GO — HANG IT OUT";
             if (isTomorrowView || m.dayIdx > 0) {
               headline = "Tomorrow looks prime — on the line by " + formatTime12(m.onLineAt) + ".";
-              subline = "“Tomorrow’s breeze and sun will have your bath towels crispy by lunchtime.”";
+              subline = m.climateProfile === "tropical"
+                ? "“Good sun window — most of a load dries before dusk; heavy items may finish overnight under cover.”"
+                : "“Tomorrow’s breeze and sun will have your bath towels crispy by lunchtime.”";
             } else {
               headline = "Hit Start. On the line by " + formatTime12(m.onLineAt) + ", dry before dusk.";
-              subline = "“Today’s breeze is doing all the heavy lifting—your towels will be crispy.”";
+              subline = m.climateProfile === "tropical"
+                ? "“Good sun window — most of a load dries before dusk; heavy items may finish overnight under cover.”"
+                : "“Today’s breeze is doing all the heavy lifting—your towels will be crispy.”";
             }
           } else if (tier === "caution") {
             badgeIcon = SVG_ICONS.alertTriangle("#1C1917", 18);
@@ -1963,7 +2020,10 @@
           } else {
             badgeIcon = SVG_ICONS.stopOctagon("#1F050A", 18);
             badgeLabel = m.nightMode ? "HOLD OFF TOMORROW" : "HOLD — NOT TODAY";
-            if (isLateDusk) {
+            if (isFreezing) {
+              headline = "Below zero — freeze-drying territory.";
+              subline = "“Below zero — your clothes will freeze stiff like cardboard. Indoor rack or dryer day.”";
+            } else if (isLateDusk) {
               headline = "Too late in the day to dry before sundown.";
               subline = "“You can hit Start if you really want to wake up to mildly damp, musty clothes tomorrow morning.”";
             } else if (m.rain >= 50) {
@@ -1997,7 +2057,7 @@
           renderTheme(model.nightMode);
           renderBanners(model);
           renderHeroCard(model);
-          renderSevenDayStrip(model.dayIdx);
+          renderSevenDayStrip(model.dayIdx, model.climateProfile);
           renderAccordions(model);
         }
 
@@ -2101,7 +2161,7 @@
           });
         }
 
-        function renderSevenDayStrip(activeIdx) {
+        function renderSevenDayStrip(activeIdx, climateProfile) {
           var fc = state.forecast || createSyntheticForecast();
           var stripEl = document.getElementById("sevenDayStrip");
           stripEl.innerHTML = "";
@@ -2115,9 +2175,12 @@
             var maxW = Math.round(fc.daily.wind_speed_10m_max[i]);
 
             var sc = Math.min(98, Math.max(10, Math.round(maxT * 2.1 + maxW * 0.8 - rain * 0.85)));
+            if (maxT <= 0) sc = Math.min(sc, 35);
+            else if (maxT <= 5) sc = Math.min(sc, 68);
+
             var tier = "go";
-            if (rain >= 50 || sc < 45) tier = "hold";
-            else if (rain >= 25 || sc < 72) tier = "caution";
+            if (maxT <= 0 || rain >= 50 || sc < 45) tier = "hold";
+            else if (maxT <= 5 || rain >= 25 || sc < 72) tier = "caution";
 
             items.push({ idx: i, label: lbl, maxT: maxT, rain: rain, score: sc, tier: tier });
           }
@@ -2136,6 +2199,12 @@
               holdStreak = 0;
             }
           });
+          var washoutTextEl = document.getElementById("washoutBannerText");
+          if (washoutTextEl) {
+            washoutTextEl.textContent = climateProfile === "tropical"
+              ? "LAUNDROMAT CALL: 3+ wet days ahead — high humidity means musty/rewash risk. Plan a self-serve spin-dry run."
+              : "LAUNDROMAT CALL: 3+ wet days ahead — plan a quick self-serve spin-dry run.";
+          }
           document.getElementById("washoutBanner").classList.toggle("hidden", !washout);
 
           items.forEach(function (d) {
@@ -2183,6 +2252,10 @@
           document.getElementById("proofWindText").textContent = m.wind + " km/h";
           document.getElementById("proofHumText").textContent = m.hum + "%";
           document.getElementById("proofRainText").textContent = m.rain + "%";
+          var climatePillEl = document.getElementById("climateProfilePill");
+          if (climatePillEl) {
+            climatePillEl.textContent = CLIMATE_LABELS[m.climateProfile] || CLIMATE_LABELS.temperate;
+          }
 
           // Accordion 2: Wash-to-Line Timers & Cycle Setup
           document.querySelectorAll("[data-wash]").forEach(function (btn) {
@@ -2311,12 +2384,25 @@
         /* --------------------------------------------------------------------
            H. EVENT LISTENERS
            -------------------------------------------------------------------- */
+        function formatLocLabel(loc) {
+          var parts = [loc.name];
+          if (loc.state && loc.state !== loc.name) parts.push(loc.state);
+          if (loc.country && loc.country !== loc.state && loc.country !== loc.name) parts.push(loc.country);
+          return parts.join(", ");
+        }
+
+        function formatHeaderLoc(loc) {
+          if (loc.state) return loc.name + ", " + loc.state;
+          if (loc.country) return loc.name + ", " + loc.country;
+          return loc.name;
+        }
+
         function selectLocation(loc, loaderText) {
-          showLoader(loaderText || "Checking Australian radar...");
+          showLoader(loaderText || "Checking local radar...");
           state.location = loc;
           state.selectedDayIdx = null;
           saveLocation(loc);
-          document.getElementById("activeSuburbText").textContent = loc.name + ", " + loc.state;
+          document.getElementById("activeSuburbText").textContent = formatHeaderLoc(loc);
           document.getElementById("locationDrawer").classList.add("hidden");
           document.getElementById("locPillBtn").setAttribute("aria-expanded", "false");
           loadWeather(loc, false);
@@ -2350,15 +2436,16 @@
               return p.name.toLowerCase().indexOf(q.toLowerCase()) !== -1 || p.postcode.indexOf(q) !== -1;
             });
 
-            fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=5&language=en&format=json&countryCode=AU")
+            fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=5&language=en&format=json")
               .then(function (r) { return r.json(); })
               .then(function (json) {
                 if (json && json.results) {
                   json.results.forEach(function (item) {
-                    var st = item.admin1 || "AU";
+                    var st = item.admin1 || "";
+                    var ctry = item.country || "";
                     var pc = (item.postcodes && item.postcodes[0]) || "";
-                    if (!hits.some(function (h) { return h.name === item.name && h.state === st; })) {
-                      hits.push({ name: item.name, state: st, postcode: pc, lat: item.latitude, lon: item.longitude });
+                    if (!hits.some(function (h) { return h.name === item.name && h.state === st && h.country === ctry; })) {
+                      hits.push({ name: item.name, state: st, country: ctry, postcode: pc, lat: item.latitude, lon: item.longitude });
                     }
                   });
                 }
@@ -2374,11 +2461,11 @@
           var listEl = document.getElementById("suburbResultsList");
           listEl.innerHTML = "";
           if (!hits.length) {
-            listEl.innerHTML = "<li>No matching Australian suburb</li>";
+            listEl.innerHTML = "<li>No matching location</li>";
           } else {
             hits.slice(0, 5).forEach(function (loc) {
               var li = document.createElement("li");
-              li.innerHTML = "<span>" + loc.name + ", " + loc.state + "</span><span class='font-mono'>" + loc.postcode + "</span>";
+              li.innerHTML = "<span>" + formatLocLabel(loc) + "</span><span class='font-mono'>" + (loc.postcode || "") + "</span>";
               li.addEventListener("click", function () {
                 selectLocation(loc);
                 document.getElementById("suburbInput").value = "";
@@ -2475,8 +2562,7 @@
         /* --------------------------------------------------------------------
            I. BOOTSTRAP
            -------------------------------------------------------------------- */
-        document.getElementById("activeSuburbText").textContent =
-          state.location.name + ", " + state.location.state;
+        document.getElementById("activeSuburbText").textContent = formatHeaderLoc(state.location);
         state.forecast = createSyntheticForecast();
         renderApp();
         loadWeather(state.location, false);
